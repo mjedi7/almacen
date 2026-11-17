@@ -41,17 +41,12 @@ const generarReporteSalidasXPartida = async (req, res) => {
         ct.descripcion AS "centro_trabajo",
         ct.codigo AS "centro_codigo",
         pro.razon_social AS "proveedor",
-        com.folio_compra AS "folio_compra",
-        com.fecha_compra AS "fecha_compra",
+        COALESCE(mdg.folio_transferencia::TEXT, '-') AS "folio_compra",
         SUM(mdg.num_articulos_solicitados * cos.precio_unitario) AS "total_movimiento"
       FROM movimientosdg mdg
         INNER JOIN centro_trabajo ct ON mdg.id_centrotrabajo_transfiere = ct.id
         INNER JOIN costos cos ON cos.id = mdg.id_costos
         INNER JOIN cat_proveedores pro ON pro.id = cos.id_proveedor
-        LEFT JOIN LATERAL (SELECT
-          string_agg(DISTINCT c.folio_compra, ', ' ORDER BY c.folio_compra) AS folio_compra,
-          string_agg(DISTINCT TO_CHAR(c.fecha_compra,'DD/MM/YYYY'), ', ') AS fecha_compra
-          FROM compras c WHERE c.id_costo=cos.id AND c.esactivo IS TRUE) com ON true
         INNER JOIN cat_articulos art ON art.id = cos.id_articulo
         INNER JOIN cat_partidas par ON par.id = art.id_partidas
       WHERE mdg.fecha::DATE >= TO_DATE($1, 'DD/MM/YYYY')
@@ -59,8 +54,8 @@ const generarReporteSalidasXPartida = async (req, res) => {
         ${condicionPartida}
       GROUP BY 
         par.clave, par.descripcion, ct.descripcion, ct.codigo, 
-        pro.razon_social, com.folio_compra, com.fecha_compra
-      ORDER BY par.clave ASC, ct.codigo ASC, com.folio_compra ASC
+        pro.razon_social, mdg.folio_transferencia
+      ORDER BY par.clave ASC, ct.codigo ASC, mdg.folio_transferencia ASC
     `;
 
     const { rows } = await pool.query(query, params);
@@ -91,14 +86,14 @@ const generarReporteSalidasXPartida = async (req, res) => {
         centro_trabajo: item.centro_trabajo,
         proveedor: capitalizar(item.proveedor),
         folio_compra: item.folio_compra,
-        fecha_compra: item.fecha_compra,
         monto: monto.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
       });
     }
 
     const gruposPartidas = Array.from(gruposMap.values()).map(g => ({
       ...g,
-      subtotalTexto: g.subtotal.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      subtotalTexto: g.subtotal.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+      totalTexto: g.subtotal.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
     }));
 
     const hoy = new Date();
@@ -106,18 +101,29 @@ const generarReporteSalidasXPartida = async (req, res) => {
     const mm = String(hoy.getMonth() + 1).padStart(2, '0');
     const yyyy = hoy.getFullYear();
 
+    const usuarioSesion = (
+      usuario ||
+      req.query?.usuario ||
+      req.user?.nombre ||
+      req.user?.usuario ||
+      ''
+    ).toString().trim() || 'ADMINISTRADOR';
+
     const templateData = {
       tituloAlmacen: 'Almacén General',
       periodo: `Del ${fecha_inicio} al ${fecha_fin}`,
       gruposPartidas,
       totalRegistrosImpresos: rows.length.toLocaleString('es-MX'),
       granTotal: granTotal.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-      usuario: usuario || 'ADMINISTRADOR',
+      usuario: usuarioSesion,
       fechaImpresion: `${dd}/${mm}/${yyyy}`
     };
 
-    // Asegúrate de que el nombre del archivo coincida exactamente con el que está en Back/src/templates/
-    const pdfBuffer = await generarPDF('reporteSalidasPartida.html', templateData, { landscape: false });
+    const pdfBuffer = await generarPDF('reporteSalidasPartida.html', templateData, {
+      tipoDiseno: 'con-pie',
+      estamparCenefa: true,
+      landscape: false
+    });
 
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Length', pdfBuffer.length);
