@@ -175,15 +175,24 @@ getListaArticulosTransferir() {
         next: (res: any) => {
           console.log("Datos recibidos del servidor:", res);
           
-          // Clonamos el arreglo para romper la referencia y obligar a Angular a refrescar
-          this.articulosTransferir = res ? [...res] : [];
+          // Limpiamos cualquier número o guion sobrante que traiga el nombre desde la BD
+          const listaLimpia = res ? res.map((art: any) => {
+            let textoNombre = art.nom_articulo ? String(art.nom_articulo) : '';
+            // Esto elimina cualquier número inicial y guiones del nombre del producto
+            textoNombre = textoNombre.replace(/^[0-9]+\s*[-–]?\s*/, '').trim();
+
+            return {
+              ...art,
+              nom_articulo: textoNombre
+            };
+          }) : [];
+
+          this.articulosTransferir = [...listaLimpia];
           
           this.transferencia.plantel = plantelProtegido;
           this.transferencia.partida = partidaProtegida;
 
           this.mostrarBotonTransferir = this.articulosTransferir.length > 0;
-
-          // Forzamos la detección de cambios
           this.cdr.detectChanges();
         },
         error: (err) => {
@@ -343,7 +352,8 @@ getListaArticulosTransferir() {
             text: 'Los archivos PDF se han descargado correctamente en tu equipo.',
             icon: 'success'
           }).then(() => {
-            location.reload();
+            localStorage.removeItem('consecutivo_activo_transferencia');
+            //location.reload();
           });
         },
         error: (error) => {
@@ -401,10 +411,32 @@ traerPlanteles() {
       });
   }
 
-  TraerConsecutivo() {
+  /*TraerConsecutivo() {
+    // Buscamos si ya hay un consecutivo activo guardado en el navegador
+    const consecutivoGuardado = localStorage.getItem('consecutivo_activo_transferencia');
+
+    if (consecutivoGuardado) {
+      this.transferencia.consecutivo = Number(consecutivoGuardado);
+      this.getListaArticulosTransferir();
+    } else {
+      this.traer.http.get(`${this.API_URL}/traerConsecutivo`)
+        .subscribe((res: any) => {
+          this.transferencia.consecutivo = res;
+          localStorage.setItem('consecutivo_activo_transferencia', res);
+          this.getListaArticulosTransferir();
+        });
+    }
+  }*/
+
+    TraerConsecutivo() {
     this.traer.http.get(`${this.API_URL}/traerConsecutivo`)
       .subscribe((res: any) => {
-        this.transferencia.consecutivo = res;
+        this.transferencia.consecutivo = Number(res);
+        // Como es un consecutivo nuevo y fresco al recargar, 
+        // la lista de artículos a transferir debe empezar vacía:
+        this.articulosTransferir = [];
+        this.mostrarBotonTransferir = false;
+        this.cdr.detectChanges();
       });
   }
 
