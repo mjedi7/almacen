@@ -5,6 +5,8 @@ import Swal from 'sweetalert2';
 import { PartidasService } from '../services/partidas.service';
 import { partida } from '../models/articulos/alta-articulo';
 
+
+
 @Component({
   selector: 'app-registrar-partida',
   templateUrl: './registrar-partida.component.html',
@@ -27,6 +29,7 @@ export class RegistrarPartidaComponent implements OnInit, OnDestroy {
   partidas: partida[] = [];
   cargandoLista: boolean = false;
   guardando: boolean = false;
+  tieneCeros = false;
 
   dtOptions: any = {};
   dtTrigger: Subject<any> = new Subject<any>();
@@ -105,7 +108,10 @@ export class RegistrarPartidaComponent implements OnInit, OnDestroy {
 
   // Solo dígitos; si excede la longitud permitida se muestra el warning
   onClaveInput(): void {
-    this.partidaNueva.clave = (this.partidaNueva.clave || '').replace(/\D/g, '');
+    const clave = this.partidaNueva.clave = (this.partidaNueva.clave || '').replace(/\D/g, '');
+    this.partidaNueva.clave = clave;
+    this.tieneCeros = clave.includes('00000') // Aquí se modifica el contenido de la partida (0000, 00001, etc.).
+
   }
 
   get claveExcedida(): boolean {
