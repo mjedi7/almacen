@@ -110,7 +110,7 @@ export class RegistrarPartidaComponent implements OnInit, OnDestroy {
   onClaveInput(): void {
     const clave = this.partidaNueva.clave = (this.partidaNueva.clave || '').replace(/\D/g, '');
     this.partidaNueva.clave = clave;
-    this.tieneCeros = clave.includes('00000') // Aquí se modifica el contenido de la partida (0000, 00001, etc.).
+    this.tieneCeros = clave.includes('00000') // Aquí se modifica el contenido de la partida para que no sean cuatro ceros consecutivos (0000, 00001, etc.).
 
   }
 
