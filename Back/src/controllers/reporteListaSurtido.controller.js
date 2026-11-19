@@ -108,6 +108,7 @@ const ListaArticulosSurtidos = async (req, res) => {
   const usuario = String(req.query.usuario || '').trim();
 
   try {
+    console.log('>>> [REPORTE] query usuario:', req.query.usuario, '| parseado:', usuario);
     const dataReporte = await obtenerDatosReporteSurtido(idPlantel, folio, true, usuario);
     const pdfBuffer = await generarPDF('reporteListaSurtido.html', dataReporte);
 
@@ -135,6 +136,7 @@ const ListaArticulosSurtidosSinMontos = async (req, res) => {
   const usuario = String(req.query.usuario || '').trim();
 
   try {
+    console.log('>>> [REPORTE] query usuario:', req.query.usuario, '| parseado:', usuario);
     const dataReporte = await obtenerDatosReporteSurtido(idPlantel, folio, false, usuario);
     const pdfBuffer = await generarPDF('reporteListaSurtido.html', dataReporte);
 

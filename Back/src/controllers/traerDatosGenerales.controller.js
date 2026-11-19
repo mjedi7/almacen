@@ -190,7 +190,7 @@ const datosDelProveedor = async(req, res) => {
 
     var id=req.params.id;
 
-    const response = await pool.query('SELECT telefono,direccion FROM cat_proveedores where id='+id);
+    const response = await pool.query('SELECT telefono, direccion FROM cat_proveedores where id='+id);
     res.status(200).json(response.rows);
     
 };
@@ -397,14 +397,22 @@ const traerTotalDisponible = async(req, res) => {
 };
 
 
-const traerConsecutivo = async(req, res) => {
+const traerConsecutivo = async (req, res) => {
+    try {
+        // 1. Obtenemos el folio actual
+        const response = await pool.query('SELECT folio_transferencia FROM consecutivo');
+        let folioActual = response.rows[0].folio_transferencia;
+        let nuevoConsecutivo = folioActual + 1;
 
-    var idArticulo=req.params.producto
+        // 2. ¡Actualizamos la tabla para que el próximo sea diferente!
+        await pool.query('UPDATE consecutivo SET folio_transferencia = $1', [nuevoConsecutivo]);
 
-    const response = await pool.query('SELECT folio_transferencia from consecutivo');
-    var consecutivo=response.rows[0].folio_transferencia + 1
-    res.status(200).json(consecutivo);
-    
+        // 3. Devolvemos el nuevo folio fresco y limpio
+        res.status(200).json(nuevoConsecutivo);
+    } catch (error) {
+        console.error("Error al obtener el consecutivo:", error);
+        res.status(500).json({ error: "Error al generar consecutivo" });
+    }
 };
 
 const traerConsecutivoRequisicion = async(req, res) => {

@@ -30,7 +30,8 @@ import { ListarArticulosPartidaComponent } from '../listar-articulos-partida/lis
 import { RegistrarPartidaComponent } from '../registrar-partida/registrar-partida.component';
 import { RegistrarProveedorComponent } from '../registrar-proveedor/registrar-proveedor.component';
 import { EncargadosPlantelComponent } from '../encargados-plantel/encargados-plantel.component';
-
+import { ReporteResumenAlmacenComponent } from '../app/reporte-resumen-almacen/reporte-resumen-almacen/reporte-resumen-almacen.component';
+import { ReporteExistenciasSaldosComponent } from '../reporte-existencias-saldos/reporte-existencias-saldos.component';
 
 
 const routes: Routes = [
@@ -63,12 +64,13 @@ const routes: Routes = [
             { path: 'reporte-compras', component: ReporteComprasComponent, canActivate: [AuthGuard] },
             { path: 'reporte-existencia-x-partida', component: ReporteExistenciaXPartidaComponent, canActivate: [AuthGuard] },
             { path: 'reporte-movimiento-x-partida', component: ReporteMovimientosXPartidaComponent, canActivate: [AuthGuard] },
+            {path: 'reporte-resumen-almacen', component: ReporteResumenAlmacenComponent, canActivate: [AuthGuard]},
             { path: 'bajo-stock', component: DashboardComponent, canActivate: [AuthGuard] },
 
 			{ path: 'listar-articulos-partida', component: ListarArticulosPartidaComponent, canActivate: [AuthGuard] },
 			{ path: 'registrar-partida', component: RegistrarPartidaComponent, canActivate: [AuthGuard] },
 			{ path: 'registrar-proveedor', component: RegistrarProveedorComponent, canActivate: [AuthGuard] },			
-
+            { path: 'reporte-existencias-saldos', component: ReporteExistenciasSaldosComponent, canActivate: [AuthGuard] },
 
         ]
     },
