@@ -30,7 +30,7 @@ const buscarRutaCss = (nombreCss) => {
 };
 
 // Extractor robusto de nombre de usuario para auditoría
-const resolverUsuarioAuditoria = (data, pdfOptions) => {
+/*const resolverUsuarioAuditoria = (data, pdfOptions) => {
   const candidato =
     pdfOptions?.usuario ||
     pdfOptions?.usuarioPie ||
@@ -42,6 +42,23 @@ const resolverUsuarioAuditoria = (data, pdfOptions) => {
     '';
 
   const textoLimpio = String(candidato).trim();
+  return textoLimpio.length > 0 ? textoLimpio : 'ADMINISTRADOR';
+};*/
+
+const resolverUsuarioAuditoria = (data, pdfOptions) => {
+  const candidato =
+    pdfOptions?.usuario ||
+    pdfOptions?.usuarioPie ||
+    data?.meta?.usuario ||
+    data?.meta?.nombreUsuario ||
+    data?.usuarioPie ||
+    data?.nombreUsuario ||
+    data?.user ||
+    (typeof data?.usuario === 'string' ? data.usuario : data?.usuario?.nombre || data?.usuario?.username) ||
+    data?.nombre ||
+    '';
+
+  const textoLimpio = String(candidato).replace(/[\r\n]+/g, ' ').trim();
   return textoLimpio.length > 0 ? textoLimpio : 'ADMINISTRADOR';
 };
 
