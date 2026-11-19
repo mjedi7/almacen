@@ -308,9 +308,16 @@ aside.left-sidebar.mini-sidebar-active .sidebar-nav #sidebarnav > li.selected > 
         max-width: 150px;
     }
 
+    .saludo-usuario span.d-block {
+        display: block !important;
+        text-align: center !important;
+        width: 100% !important;
+    }
+
     /* Reduce el ancho del contenedor del logo en celular para que no empuje */
     .topbar .top-navbar .navbar-header {
         width: auto !important;
         padding-left: 8px !important;
     }
 }
+

@@ -74,10 +74,21 @@
       </ul>
      
     <!--<h5 style="text-align:center; white-space:nowrap; flex-shrink:0; margin:0 15px;">--->
-      <h5 class="saludo-usuario text-center mb-0"><!--nueva linea--->
-      <strong style="color: brown;">Bienvenido/a</strong><br>
+      <!-- <h5 class="saludo-usuario text-center mb-0"><!-nueva linea--->
+      <!-- <strong style="color: brown;">Bienvenido/a</strong><br>
       <span>{{Nombre}}</span>
-    </h5>
+    </h5>-->
+
+    <!--CAMBIOS PAAM -->
+      <h5 class="saludo-usuario text-center mb-0">
+        <strong style="color: brown;">Bienvenido/a</strong><br>
+        
+        <!-- Pantallas grandes -->
+        <span class="d-none d-md-inline" style="white-space: nowrap;">{{Nombre}}</span>
+        
+        <!-- Pantallas pequeñas -->
+        <span class="d-block d-md-none">{{Nombre}}</span>
+      </h5>
 
     </div>
   </nav>
