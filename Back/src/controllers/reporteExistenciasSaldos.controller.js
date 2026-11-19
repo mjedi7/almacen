@@ -34,26 +34,27 @@ const generarReporteExistenciasSaldos = async (req, res) => {
       return res.status(400).json({ error: 'Debes seleccionar al menos un artículo' });
     }
 
-    // Filtro por artículos seleccionados
     const filtroArticulos = `AND ca.id = ANY($3::int[])`;
 
     const query = `
       WITH entradas AS (
-        SELECT c.id_almacen, SUM(rcd.cantidad) AS total
+        SELECT c.id_costo, SUM(rcd.cantidad) AS total
         FROM recepciones_compra_detalle rcd
         JOIN recepciones_compra rc ON rc.id = rcd.id_recepcion
         JOIN compras c ON c.id = rcd.id_compra
-        WHERE rc.fecha_recepcion BETWEEN $1 AND $2
-        GROUP BY c.id_almacen
+        WHERE rc.fecha_recepcion::date BETWEEN $1::date AND $2::date
+        GROUP BY c.id_costo
       ),
       salidas AS (
-        SELECT id_costos, SUM(articulos_disminuir) AS total
-        FROM movimientos
-        WHERE fecha_movimiento BETWEEN $1 AND $2
+        SELECT id_costos, SUM(num_articulos_solicitados) AS total
+        FROM movimientosdg
+        WHERE fecha::date BETWEEN $1::date AND $2::date
         GROUP BY id_costos
       )
       SELECT
+        ca.id                                AS "id_articulo",
         pa.clave                             AS "partida",
+        ca.clave                             AS "clave_articulo",
         LOWER(ca.descripcion)                AS "concepto",
         COALESCE(al.existencias, 0)          AS "existencia_actual",
         COALESCE(e.total, 0)                 AS "entradas",
@@ -63,8 +64,8 @@ const generarReporteExistenciasSaldos = async (req, res) => {
         INNER JOIN costos co ON (al.id_costos = co.id)
         INNER JOIN cat_articulos ca ON (co.id_articulo = ca.id)
         INNER JOIN cat_partidas pa ON (ca.id_partidas = pa.id)
-        LEFT JOIN entradas e ON e.id_almacen = al.id
-        LEFT JOIN salidas  s ON s.id_costos  = co.id
+        LEFT JOIN entradas e ON e.id_costo = co.id
+        LEFT JOIN salidas  s ON s.id_costos = co.id
       WHERE al.esactivo IS NOT FALSE
         ${filtroArticulos}
       ORDER BY pa.clave ASC, ca.clave ASC
@@ -72,28 +73,56 @@ const generarReporteExistenciasSaldos = async (req, res) => {
 
     const { rows } = await pool.query(query, [fechaInicio, fechaFin, idsArticulos]);
 
-    // ---- Cálculos ----
+    // ---- Consolidación: 1 fila por artículo ----
+    const mapaArticulos = new Map();
+
+    for (const r of rows) {
+      const idArt = Number(r.id_articulo);
+      const entradas = Number(r.entradas || 0);
+      const salidas = Number(r.salidas || 0);
+      const existF2 = Number(r.existencia_actual || 0);
+      const importeFila = existF2 * Number(r.costo_unitario || 0);
+
+      const claveArt = String(r.clave_articulo ?? '').trim();
+      const partidaFormateada = claveArt
+        ? `${r.partida}-${claveArt.padStart(3, '0')}`
+        : String(r.partida);
+
+      if (!mapaArticulos.has(idArt)) {
+        mapaArticulos.set(idArt, {
+          partida: partidaFormateada,
+          concepto: r.concepto,
+          entradas: 0,
+          salidas: 0,
+          existenciaF2: 0,
+          importeNum: 0
+        });
+      }
+
+      const item = mapaArticulos.get(idArt);
+      item.entradas += entradas;
+      item.salidas += salidas;
+      item.existenciaF2 += existF2;
+      item.importeNum += importeFila;
+    }
+
     let subtotal = 0;
     let existenciasTotales = 0;
 
-    const articulos = rows.map((r) => {
-      const entradas = Number(r.entradas);
-      const salidas  = Number(r.salidas);
-      const existF2  = Number(r.existencia_actual);
-      const existF1  = existF2 - entradas + salidas;
-      const importe  = existF2 * Number(r.costo_unitario);
+    const articulos = Array.from(mapaArticulos.values()).map((item) => {
+      const existF1 = item.existenciaF2 - item.entradas + item.salidas;
 
-      subtotal += importe;
-      existenciasTotales += existF2;
+      subtotal += item.importeNum;
+      existenciasTotales += item.existenciaF2;
 
       return {
-        partida:      r.partida,
-        concepto:     r.concepto,
+        partida:      item.partida,
+        concepto:     item.concepto,
         existenciaF1: existF1.toLocaleString('es-MX'),
-        entradas:     entradas.toLocaleString('es-MX'),
-        salidas:      salidas.toLocaleString('es-MX'),
-        existenciaF2: existF2.toLocaleString('es-MX'),
-        importe:      fmtMoneda(importe),
+        entradas:     item.entradas.toLocaleString('es-MX'),
+        salidas:      item.salidas.toLocaleString('es-MX'),
+        existenciaF2: item.existenciaF2.toLocaleString('es-MX'),
+        importe:      fmtMoneda(item.importeNum),
       };
     });
 
@@ -118,7 +147,6 @@ const generarReporteExistenciasSaldos = async (req, res) => {
       fechaImpresion: fechaTexto(fechaFin),
     };
 
-    // ---- Generación del PDF (usa tu servicio tal cual) ----
     const pdfBuffer = await generarPDF('reporteExistenciasSaldos.html', templateData, {
       landscape: false,
       usuario: templateData.usuario,
@@ -133,37 +161,35 @@ const generarReporteExistenciasSaldos = async (req, res) => {
     console.error('Error generando reporte de existencias y saldos:', error);
     res.status(500).json({ error: 'Error al generar el reporte de existencias y saldos' });
   }
-  
-
 };
 
-	const buscarArticulos = async (req, res) => {
-	  try {
-		const { q } = req.query;
-		if (!q || q.trim().length < 2) {
-		  return res.json({ articulos: [] });
-		}
+const buscarArticulos = async (req, res) => {
+  try {
+    const { q } = req.query;
+    if (!q || q.trim().length < 2) {
+      return res.json({ articulos: [] });
+    }
 
-		const termino = `%${q.trim().toLowerCase()}%`;
-		const { rows } = await pool.query(`
-		  SELECT
-			ca.id,
-			pa.clave || '-' || LPAD(ca.clave::text, 3, '0') AS clave_completa,
-			LOWER(ca.descripcion) AS descripcion,
-			pa.clave AS partida
-		  FROM cat_articulos ca
-		  INNER JOIN cat_partidas pa ON pa.id = ca.id_partidas
-		  WHERE ca.esactivo IS TRUE
-			AND (LOWER(ca.descripcion) LIKE $1 OR ca.clave::text LIKE $1)
-		  ORDER BY ca.descripcion ASC
-		  LIMIT 20
-		`, [termino]);
+    const termino = `%${q.trim().toLowerCase()}%`;
+    const { rows } = await pool.query(`
+      SELECT
+        ca.id,
+        pa.clave || '-' || LPAD(ca.clave::text, 3, '0') AS clave_completa,
+        LOWER(ca.descripcion) AS descripcion,
+        pa.clave AS partida
+      FROM cat_articulos ca
+      INNER JOIN cat_partidas pa ON pa.id = ca.id_partidas
+      WHERE ca.esactivo IS TRUE
+        AND (LOWER(ca.descripcion) LIKE $1 OR ca.clave::text LIKE $1)
+      ORDER BY ca.descripcion ASC
+      LIMIT 20
+    `, [termino]);
 
-		res.json({ articulos: rows });
-	  } catch (error) {
-		console.error('Error buscando artículos:', error);
-		res.status(500).json({ error: 'Error buscando artículos' });
-	  }
-	};
+    res.json({ articulos: rows });
+  } catch (error) {
+    console.error('Error buscando artículos:', error);
+    res.status(500).json({ error: 'Error buscando artículos' });
+  }
+};
 
 module.exports = { generarReporteExistenciasSaldos, buscarArticulos };
