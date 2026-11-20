@@ -365,7 +365,10 @@ export class ExistenciasComponent implements OnInit {
         `${this.API_URL}/getExistencias/${idplantel}`
       ).subscribe({
         next: (res: any) => {
-          this.existencias = res;
+          // Filtra únicamente artículos cuya existencia sea mayor a 0
+          this.existencias = (res || []).filter(
+            (item: any) => Number(item.existencias) > 0
+          );
           this.dtTrigger.next(null);
         },
         error: (err: any) => {
