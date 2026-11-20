@@ -113,8 +113,8 @@ export class ListarArticulosPartidaComponent
       ],
 
       /*
-       * Traducción local.
-       * No usamos CDN para evitar errores CORS.
+- Traducción local.
+- No usamos CDN para evitar errores CORS.
        */
       language: {
 
@@ -267,7 +267,30 @@ export class ListarArticulosPartidaComponent
 
 
           const nuevosArticulos =
-            resp?.articulos || [];
+            (resp?.articulos || []).map(
+              (item: any) => {
+
+                const precioNum =
+                  Number(item?.precio_unitario ?? 0);
+
+                return {
+                  ...item,
+                  precio_unitario: precioNum,
+                  precio_formateado:
+                    `$${precioNum.toLocaleString('es-MX', {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    })}`,
+                  proveedor:
+                    item?.proveedor || 'Sin proveedor',
+                  anio_compra:
+                    item?.anio_compra
+                      ? String(item.anio_compra)
+                      : '—'
+                };
+
+              }
+            );
 
 
           console.log(
@@ -311,7 +334,7 @@ export class ListarArticulosPartidaComponent
   ): void {
 
     /*
-     * Primera carga.
+- Primera carga.
      */
     if (!this.datatableInicializada) {
 
@@ -336,8 +359,8 @@ export class ListarArticulosPartidaComponent
 
 
     /*
-     * Protección por si Angular todavía
-     * no tiene disponible la referencia.
+- Protección por si Angular todavía
+- no tiene disponible la referencia.
      */
     if (!this.dtElement) {
 
@@ -350,8 +373,8 @@ export class ListarArticulosPartidaComponent
 
 
     /*
-     * Destruir DataTables anterior,
-     * actualizar Angular y volver a iniciar.
+- Destruir DataTables anterior,
+- actualizar Angular y volver a iniciar.
      */
     this.dtElement.dtInstance
       .then(

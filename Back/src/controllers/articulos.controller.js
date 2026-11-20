@@ -492,88 +492,64 @@ const relacionarArticuloProveedor = async (req, res) => {
 };
 
 		// GET /articulos/por-partida/:idPartida
-		const listarArticulosPorPartida = async (req, res) => {
+const listarArticulosPorPartida = async (req, res) => {
+  try {
+    const idPartida = Number(req.params.idPartida);
 
-		  try {
+    if (!Number.isInteger(idPartida) || idPartida <= 0) {
+      return res.status(400).json({
+        ok: false,
+        msg: 'La partida seleccionada no es válida'
+      });
+    }
 
-			const idPartida =
-			  Number(req.params.idPartida);
+    const query = `
+      SELECT
+        a.id,
+        a.clave,
+        a.descripcion,
+        a.id_partidas,
+        a.unidad_medida_id,
+        u.nombre_medida,
+        co.id AS id_costo,
+        COALESCE(co.precio_unitario, 0) AS precio_unitario,
+        COALESCE(co.precio_total, co.precio_unitario * 1.16, 0) AS precio_total,
+        cp.id AS id_proveedor,
+        COALESCE(cp.razon_social, 'Sin proveedor') AS proveedor,
+        EXTRACT(YEAR FROM COALESCE(com.fecha_compra, co.fecha_inicio))::int AS anio_compra
+      FROM cat_articulos a
+      LEFT JOIN unidad_medida u
+        ON u.id = a.unidad_medida_id
+      LEFT JOIN costos co
+        ON co.id_articulo = a.id
+      LEFT JOIN cat_proveedores cp
+        ON cp.id = co.id_proveedor
+      LEFT JOIN compras com
+        ON com.id_costo = co.id
+      WHERE a.id_partidas = $1
+        AND a.esactivo = true
+      ORDER BY
+        a.clave ASC,
+        a.descripcion ASC,
+        anio_compra DESC NULLS LAST,
+        co.id DESC
+    `;
 
+    const { rows } = await pool.query(query, [idPartida]);
 
-			if (
-			  !Number.isInteger(idPartida) ||
-			  idPartida <= 0
-			) {
-
-			  return res.status(400).json({
-				ok: false,
-				msg: 'La partida seleccionada no es válida'
-			  });
-
-			}
-
-
-			const query = `
-			  SELECT
-				a.id,
-				a.clave,
-				a.descripcion,
-				a.id_partidas,
-				a.unidad_medida_id,
-				u.nombre_medida
-			  FROM cat_articulos a
-
-			  LEFT JOIN unidad_medida u
-				ON u.id = a.unidad_medida_id
-
-			  WHERE a.id_partidas = $1
-				AND a.esactivo = true
-
-			  ORDER BY
-				a.clave ASC,
-				a.descripcion ASC
-			`;
-
-
-			const { rows } =
-			  await pool.query(
-				query,
-				[idPartida]
-			  );
-
-
-			return res.status(200).json({
-
-			  ok: true,
-
-			  articulos: rows
-
-			});
-
-
-		  } catch (error) {
-
-			console.error(
-			  'listarArticulosPorPartida error:',
-			  error
-			);
-
-
-			return res.status(500).json({
-
-			  ok: false,
-
-			  msg:
-				'Error al consultar los artículos',
-
-			  error:
-				error.message
-
-			});
-
-		  }
-
-		};
+    return res.status(200).json({
+      ok: true,
+      articulos: rows
+    });
+  } catch (error) {
+    console.error('listarArticulosPorPartida error:', error);
+    return res.status(500).json({
+      ok: false,
+      msg: 'Error al consultar los artículos',
+      error: error.message
+    });
+  }
+};
 
 
 module.exports = {
