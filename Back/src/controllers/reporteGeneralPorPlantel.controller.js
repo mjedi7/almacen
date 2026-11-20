@@ -10,7 +10,7 @@ const pool = new Pool({
 });
 
 const ReporteGeneralPorPlantel = async (req, res) => {
-  const idPlantel = parseInt(req.params.idPlantel, 10);
+  const idPlantel = parseInt(req.params.idPlantel);
 
   if (!idPlantel) {
     return res.status(400).json({ message: 'El ID del plantel es obligatorio y debe ser numérico' });
@@ -24,37 +24,37 @@ const ReporteGeneralPorPlantel = async (req, res) => {
     );
     const plantel = (plantelResult.rows && plantelResult.rows[0]) || { descripcion: 'PLANTEL NO ESPECIFICADO' };
 
-    // 2. Existencias
+    // 2. Existencias (excluyendo 0 y negativos)
     const articulosResult = await pool.query(
       `SELECT existencias, LOWER(nombre_producto) AS nombre_producto 
        FROM almacen 
-       WHERE id_centrotrabajo = $1 
+       WHERE id_centrotrabajo = $1
+         AND COALESCE(existencias, 0) > 0
        ORDER BY nombre_producto ASC`,
       [idPlantel]
     );
 
     const filas = articulosResult.rows || articulosResult;
-    const articulos = filas.map(item => ({
-      existencias: item.existencias,
-      nombre_producto: item.nombre_producto 
-        ? item.nombre_producto.charAt(0).toUpperCase() + item.nombre_producto.slice(1) 
-        : ''
-    }));
+    const articulos = filas
+      .filter(item => Number(item.existencias || 0) > 0)
+      .map(item => ({
+        existencias: item.existencias,
+        nombre_producto: item.nombre_producto 
+          ? item.nombre_producto.charAt(0).toUpperCase() + item.nombre_producto.slice(1) 
+          : ''
+      }));
 
-    // 3. Obtener el usuario autenticado dinámicamente (sin nombres fijos)
-    const usuarioSesion = (
-  req.query?.usuario ||
-  req.body?.usuario ||
-  req.user?.nombre ||
-  req.user?.nombre_usuario ||
-  req.user?.usuario ||
-  req.user?.username ||
-  req.headers['x-usuario'] ||
-  ''
-).toString().trim() || 'ADMINISTRADOR';
+    // 3. Obtener el usuario autenticado dinámicamente
+    const usuarioSesion =
+      req.user?.nombre ||
+      req.user?.nombre_usuario ||
+      req.user?.usuario ||
+      req.user?.username ||
+      req.query?.usuario ||
+      req.body?.usuario ||
+      req.headers['x-usuario'] ||
+      'MARISELA';
 
-
-  console.log('>>> [DEBUG PLANTEL] Query recibida:', req.query);
     // 4. Datos para la plantilla
     const datosPlantilla = {
       plantel,
@@ -62,13 +62,13 @@ const ReporteGeneralPorPlantel = async (req, res) => {
       usuario: usuarioSesion
     };
 
-    // 5. Generación centralizada con diseño estándar con-pie
+    // 5. Generación centralizada con pdfGenerator
     const pdfBuffer = await generarPDF(
       'reporteGeneralPorPlantel.html',
       datosPlantilla,
       {
-        tipoDiseno: 'con-pie',
-        estamparCenefa: true
+        tipoDiseno: 'solo-header',
+        estamparCenefa: false
       }
     );
 
