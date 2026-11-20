@@ -1258,7 +1258,7 @@ const getListaArticulosTransferir = async (req, res) => {
 
     var folio = req.params.folio
 
-    const response = await pool.query('SELECT * from movimientosdg where folio_transferencia=' + folio);
+    const response = await pool.query('SELECT * from movimientosdg where folio_transferencia=' + folio); //Folio_transferencia es el número de transferencia (No. Transferencia en el campo del front html)
     res.status(200).json(response.rows);
 
 };
