@@ -14,11 +14,11 @@ const generarReporteExistencias = async (req, res) => {
     const { centro_trabajo, partida, fecha, filtroExistencia = 'todas', usuario } = req.body;
     const idPlantel = parseInt(centro_trabajo, 10) || 0;
 
-    let condicionExistencia = '';
-    if (filtroExistencia === 'con_existencia') {
-      condicionExistencia = 'AND al.existencias > 0';
-    } else if (filtroExistencia === 'sin_existencia') {
-      condicionExistencia = 'AND al.existencias = 0';
+    let condicionExistencia = 'AND COALESCE(al.existencias, 0) > 0';
+    if (filtroExistencia === 'sin_existencia') {
+      condicionExistencia = 'AND COALESCE(al.existencias, 0) = 0';
+    } else if (filtroExistencia === 'con_existencia' || filtroExistencia === 'todas') {
+      condicionExistencia = 'AND COALESCE(al.existencias, 0) > 0';
     }
 
     const params = [idPlantel];
@@ -74,12 +74,11 @@ const generarReporteExistencias = async (req, res) => {
         clave: item.clave_partida,
         articulo: item.nombre_producto,
         costo: costoUni.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-        existencia: exist.toLocaleString('es-MX'), // Formato limpio de enteros
+        existencia: exist.toLocaleString('es-MX'),
         costo_total: costoTot.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
       });
     }
 
-    // Validación segura de la fecha
     let fechaTexto = fecha;
     if (!fechaTexto || typeof fechaTexto !== 'string' || fechaTexto.includes('Invalid')) {
       const hoy = new Date();
@@ -88,6 +87,7 @@ const generarReporteExistencias = async (req, res) => {
       const yyyy = hoy.getFullYear();
       fechaTexto = `${dd}/${mm}/${yyyy}`;
     }
+
     const templateData = {
       tituloAlmacen: 'Almacén General',
       gruposPartidas: Array.from(gruposMap.values()),
@@ -96,10 +96,9 @@ const generarReporteExistencias = async (req, res) => {
       granTotal: granTotal.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
       usuario: usuario || 'ADMINISTRADOR',
       fechaImpresion: fechaTexto,
-      esGeneral: (partida === '0' || !partida) // true si son todas las partidas
+      esGeneral: (partida === '0' || !partida)
     };
 
-    // Generación del buffer vertical
     const pdfBuffer = await generarPDF('reporteExistencias.html', templateData, { landscape: false });
 
     res.setHeader('Content-Type', 'application/pdf');

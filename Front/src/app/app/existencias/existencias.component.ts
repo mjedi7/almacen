@@ -69,7 +69,7 @@ export class ExistenciasComponent implements OnInit {
   esAdministrativo: boolean = localStorage.getItem('permiso') === '3';
   esAdministrativoPlantel: boolean = false;
 
-  constructor(private traer: TraerDatosService) {}
+  constructor(private traer: TraerDatosService) { }
 
   ngOnInit(): void {
     const fecha = formatDate(new Date(), 'dd-MM-yyyy', 'en-US');
@@ -365,7 +365,9 @@ export class ExistenciasComponent implements OnInit {
         `${this.API_URL}/getExistencias/${idplantel}`
       ).subscribe({
         next: (res: any) => {
-          this.existencias = res;
+          this.existencias = Array.isArray(res)
+            ? res.filter((item: any) => Number(item?.existencias ?? 0) > 0)
+            : [];
           this.dtTrigger.next(null);
         },
         error: (err: any) => {
@@ -417,7 +419,7 @@ export class ExistenciasComponent implements OnInit {
 
     if (
       this.UsarArticulo.cantidadAUtilizar >
-        this.UsarArticulo.cantidadDisponible ||
+      this.UsarArticulo.cantidadDisponible ||
       this.UsarArticulo.cantidadAUtilizar <= 0
     ) {
       Swal.fire({

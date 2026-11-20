@@ -40,7 +40,7 @@
                 #claveCtrl="ngModel"
                 maxlength="5"
               />
-              <small *ngIf="tieneCeros" class="text-danger">La clave no puede contener cuatro ceros consecutivamente</small>
+              <small *ngIf="tieneCeros" class="text-danger">La clave no puede contener ceros</small>
               <small *ngIf="claveExcedida" class="text-warning fw-bold d-block">
                 <i class="fa fa-exclamation-triangle me-1"></i>
                 La clave excede los {{ LONGITUD_CLAVE }} dígitos permitidos.
