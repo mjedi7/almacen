@@ -34,6 +34,7 @@ const generarReporteExistenciasSaldos = async (req, res) => {
       return res.status(400).json({ error: 'Debes seleccionar al menos un artículo' });
     }
 
+    const anioReferencia = String((fechaFin || fechaInicio).split('-')[0] || new Date().getFullYear());
     const filtroArticulos = `AND ca.id = ANY($3::int[])`;
 
     const query = `
@@ -59,7 +60,8 @@ const generarReporteExistenciasSaldos = async (req, res) => {
         COALESCE(al.existencias, 0)          AS "existencia_actual",
         COALESCE(e.total, 0)                 AS "entradas",
         COALESCE(s.total, 0)                 AS "salidas",
-        (co.precio_unitario * 1.16)          AS "costo_unitario"
+        (co.precio_unitario * 1.16)          AS "costo_unitario",
+        EXTRACT(YEAR FROM al.fecha_adquisicion)::text AS "anio_adquisicion"
       FROM almacen al
         INNER JOIN costos co ON (al.id_costos = co.id)
         INNER JOIN cat_articulos ca ON (co.id_articulo = ca.id)
@@ -84,9 +86,10 @@ const generarReporteExistenciasSaldos = async (req, res) => {
       const importeFila = existF2 * Number(r.costo_unitario || 0);
 
       const claveArt = String(r.clave_articulo ?? '').trim();
+      const anioFila = r.anio_adquisicion || anioReferencia;
       const partidaFormateada = claveArt
-        ? `${r.partida}-${claveArt.padStart(3, '0')}`
-        : String(r.partida);
+        ? `${r.partida}-${anioFila}-${claveArt.padStart(3, '0')}`
+        : `${r.partida}-${anioFila}`;
 
       if (!mapaArticulos.has(idArt)) {
         mapaArticulos.set(idArt, {
