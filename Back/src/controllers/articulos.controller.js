@@ -491,7 +491,7 @@ const relacionarArticuloProveedor = async (req, res) => {
   }
 };
 
-		// GET /articulos/por-partida/:idPartida
+// GET /articulos/por-partida/:idPartida
 const listarArticulosPorPartida = async (req, res) => {
   try {
     const idPartida = Number(req.params.idPartida);
@@ -506,7 +506,12 @@ const listarArticulosPorPartida = async (req, res) => {
     const query = `
       SELECT
         a.id,
-        a.clave,
+        pa.clave || '-' || COALESCE(
+          EXTRACT(YEAR FROM COALESCE(com.fecha_compra, co.fecha_inicio))::int::text,
+          EXTRACT(YEAR FROM CURRENT_DATE)::int::text
+        ) || '-' || a.clave AS clave,
+        a.clave AS clave_articulo,
+        pa.clave AS clave_partida,
         a.descripcion,
         a.id_partidas,
         a.unidad_medida_id,
@@ -518,6 +523,8 @@ const listarArticulosPorPartida = async (req, res) => {
         COALESCE(cp.razon_social, 'Sin proveedor') AS proveedor,
         EXTRACT(YEAR FROM COALESCE(com.fecha_compra, co.fecha_inicio))::int AS anio_compra
       FROM cat_articulos a
+      INNER JOIN cat_partidas pa
+        ON pa.id = a.id_partidas
       LEFT JOIN unidad_medida u
         ON u.id = a.unidad_medida_id
       LEFT JOIN costos co
