@@ -14,11 +14,11 @@ const generarReporteExistencias = async (req, res) => {
     const { centro_trabajo, partida, fecha, filtroExistencia = 'todas', usuario } = req.body;
     const idPlantel = parseInt(centro_trabajo, 10) || 0;
 
-    let condicionExistencia = '';
-    if (filtroExistencia === 'con_existencia') {
-      condicionExistencia = 'AND al.existencias > 0';
-    } else if (filtroExistencia === 'sin_existencia') {
-      condicionExistencia = 'AND al.existencias = 0';
+    let condicionExistencia = 'AND COALESCE(al.existencias, 0) > 0';
+    if (filtroExistencia === 'sin_existencia') {
+      condicionExistencia = 'AND COALESCE(al.existencias, 0) = 0';
+    } else if (filtroExistencia === 'con_existencia' || filtroExistencia === 'todas') {
+      condicionExistencia = 'AND COALESCE(al.existencias, 0) > 0';
     }
 
     const params = [idPlantel];
@@ -114,7 +114,6 @@ const generarReporteExistencias = async (req, res) => {
       esGeneral: (partida === '0' || !partida)
     };
 
-    // Generación del buffer vertical
     const pdfBuffer = await generarPDF('reporteExistencias.html', templateData, { landscape: false });
 
     res.setHeader('Content-Type', 'application/pdf');
