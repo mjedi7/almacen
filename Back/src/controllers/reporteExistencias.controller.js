@@ -79,6 +79,14 @@ const generarReporteExistencias = async (req, res) => {
       });
     }
 
+<<<<<<< HEAD
+=======
+    // AQUÍ VA EL CÁLCULO DEL DESGLOSE DE SUBTOTAL E IVA
+    const subtotalGeneral = granTotal / 1.16;
+    const ivaGeneral = granTotal - subtotalGeneral;
+
+    // Validación segura de la fecha
+>>>>>>> julia
     let fechaTexto = fecha;
     if (!fechaTexto || typeof fechaTexto !== 'string' || fechaTexto.includes('Invalid')) {
       const hoy = new Date();
@@ -88,12 +96,25 @@ const generarReporteExistencias = async (req, res) => {
       fechaTexto = `${dd}/${mm}/${yyyy}`;
     }
 
+<<<<<<< HEAD
+=======
+    const formatoMoneda = (valor) =>
+      valor.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+>>>>>>> julia
     const templateData = {
       tituloAlmacen: 'Almacén General',
       gruposPartidas: Array.from(gruposMap.values()),
       totalRegistrosImpresos: rows.length.toLocaleString('es-MX'),
       existenciasTotales: existenciasTotales.toLocaleString('es-MX'),
-      granTotal: granTotal.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+      subtotal: formatoMoneda(subtotalGeneral),
+      iva: formatoMoneda(ivaGeneral),
+      granTotal: formatoMoneda(granTotal),
+      totales: {
+        subtotal: formatoMoneda(subtotalGeneral),
+        iva: formatoMoneda(ivaGeneral),
+        total: formatoMoneda(granTotal)
+      },
       usuario: usuario || 'ADMINISTRADOR',
       fechaImpresion: fechaTexto,
       esGeneral: (partida === '0' || !partida)

@@ -34,6 +34,8 @@ const generarReporteSalidasXPartida = async (req, res) => {
       condicionPartida = `AND par.clave = $${params.length}`;
     }
 
+    // Se agrupa únicamente por Partida, Plantel (ct) y Proveedor (pro)
+    // Los folios de transferencia de ese mismo plantel y proveedor se unifican separados por coma
     const query = `
       SELECT 
         par.clave AS "partida_clave",
@@ -41,7 +43,10 @@ const generarReporteSalidasXPartida = async (req, res) => {
         ct.descripcion AS "centro_trabajo",
         ct.codigo AS "centro_codigo",
         pro.razon_social AS "proveedor",
-        COALESCE(mdg.folio_transferencia::TEXT, '-') AS "folio_compra",
+        COALESCE(
+          STRING_AGG(DISTINCT mdg.folio_transferencia::TEXT, ', ' ORDER BY mdg.folio_transferencia::TEXT),
+          '-'
+        ) AS "folio_compra",
         SUM(mdg.num_articulos_solicitados * cos.precio_unitario) AS "total_movimiento"
       FROM movimientosdg mdg
         INNER JOIN centro_trabajo ct ON mdg.id_centrotrabajo_transfiere = ct.id
@@ -53,21 +58,20 @@ const generarReporteSalidasXPartida = async (req, res) => {
         AND mdg.fecha::DATE <= TO_DATE($2, 'DD/MM/YYYY')
         ${condicionPartida}
       GROUP BY 
-        par.clave, par.descripcion, ct.descripcion, ct.codigo, 
-        pro.razon_social, mdg.folio_transferencia
-      ORDER BY par.clave ASC, ct.codigo ASC, mdg.folio_transferencia ASC
+        par.clave, par.descripcion, ct.descripcion, ct.codigo, pro.razon_social
+      ORDER BY par.clave ASC, ct.codigo ASC, pro.razon_social ASC
     `;
 
     const { rows } = await pool.query(query, params);
-    console.log(`>>> [DEBUG] Filas encontradas: ${rows.length}`);
+    console.log(`>>> [DEBUG] Filas unificadas encontradas: ${rows.length}`);
 
     // Agrupación por partida
-    let granTotal = 0;
+    let subtotalGeneral = 0;
     const gruposMap = new Map();
 
     for (const item of rows) {
       const monto = Number(item.total_movimiento || 0);
-      granTotal += monto;
+      subtotalGeneral += monto;
 
       const claveP = item.partida_clave;
       if (!gruposMap.has(claveP)) {
@@ -90,11 +94,24 @@ const generarReporteSalidasXPartida = async (req, res) => {
       });
     }
 
-    const gruposPartidas = Array.from(gruposMap.values()).map(g => ({
-      ...g,
-      subtotalTexto: g.subtotal.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-      totalTexto: g.subtotal.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-    }));
+    const formatoMoneda = (valor) =>
+      valor.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    // Calcular Subtotal, I.V.A. (16%) y Total con IVA por cada partida
+    const gruposPartidas = Array.from(gruposMap.values()).map(g => {
+      const ivaGrupo = g.subtotal * 0.16;
+      const totalGrupo = g.subtotal + ivaGrupo;
+
+      return {
+        ...g,
+        subtotalTexto: formatoMoneda(g.subtotal),
+        ivaTexto: formatoMoneda(ivaGrupo),
+        totalTexto: formatoMoneda(totalGrupo)
+      };
+    });
+
+    const ivaGeneral = subtotalGeneral * 0.16;
+    const granTotalConIva = subtotalGeneral + ivaGeneral;
 
     const hoy = new Date();
     const dd = String(hoy.getDate()).padStart(2, '0');
@@ -114,7 +131,9 @@ const generarReporteSalidasXPartida = async (req, res) => {
       periodo: `Del ${fecha_inicio} al ${fecha_fin}`,
       gruposPartidas,
       totalRegistrosImpresos: rows.length.toLocaleString('es-MX'),
-      granTotal: granTotal.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+      subtotalGeneral: formatoMoneda(subtotalGeneral),
+      ivaGeneral: formatoMoneda(ivaGeneral),
+      granTotal: formatoMoneda(granTotalConIva),
       usuario: usuarioSesion,
       fechaImpresion: `${dd}/${mm}/${yyyy}`
     };
