@@ -229,56 +229,52 @@ export class GeneraRequisicionComponent implements OnInit {
 
   }
 
-    //Consulta la lista de productos agregados hasta el momento
+    // Consulta la lista de productos agregados hasta el momento
     getListaArticulosRequisicion(){
 
-    //Limpia y destruye la tabla DataTables previa si ya existía en pantalla
-    $('#articulos').DataTable().clear();
+      $('#articulos').DataTable().clear();
     $('#articulos').DataTable().draw();
-     $('#articulos').DataTable().destroy();
+    $('#articulos').DataTable().destroy();
   
-    try{
-
-      //Configura las opciones visuales de la tabla 
-      this.dtOptions = {
-        pagingType: 'full_numbers',
-        pageLength: 10,
-        searching:false,
-        processing:true,
-        destroy:true,
-        language:{
-          url:'//cdn.datatables.net/plug-ins/1.12.1/i18n/es-MX.json'
-        },
-  
-      };
-
-         var folio=this.requisicion.consecutivo;
-         var id=this.requisicion.plantel;
-
-         //Consulta la lista de articulos guardados para este folio e id de plantel 
-          this.traer.http.get(this.API_URL+`/getListaArticulosRequisicion/${folio}/${id}`)
-          .subscribe((res)=>{
-        
-            this.articulosRequisicion=res;//  Se guarda la lista 
-            console.log(this.articulosRequisicion);
-    
-            this.dtTrigger.next();
-
-              //Muestra o oculta el botón de transferir segun si hay elementos
-             if(this.articulosRequisicion.length>0){
-              this.mostrarBotonTransferir=true;
-            }else{
-              this.mostrarBotonTransferir=false;
+      try {
+        this.dtOptions = {
+          pagingType: 'full_numbers',
+          pageLength: 10,
+          searching: false,
+          processing: true,
+          destroy: true,
+          language: {
+            processing: 'Procesando...',
+            lengthMenu: 'Mostrar _MENU_ registros',
+            zeroRecords: 'No se encontraron resultados',
+            emptyTable: 'Ningún dato disponible en esta tabla',
+            info: 'Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros',
+            infoEmpty: 'Mostrando registros del 0 al 0 de un total de 0 registros',
+            infoFiltered: '(filtrado de un total de _MAX_ registros)',
+            search: 'Buscar:',
+            paginate: {
+              first: 'Primero',
+              last: 'Último',
+              next: 'Siguiente',
+              previous: 'Anterior'
             }
-            
-          });    
-    
-    }catch(error){
-      console.log(error)
-    
-    }
+          }
+        };
 
-  }
+        const folio = this.requisicion.consecutivo;
+        const id = this.requisicion.plantel;
+
+        this.traer.http.get(`${this.API_URL}/getListaArticulosRequisicion/${folio}/${id}`)
+          .subscribe((res) => {
+            this.articulosRequisicion = res;
+            this.dtTrigger.next(null);
+
+            this.mostrarBotonTransferir = this.articulosRequisicion.length > 0;
+          });    
+      } catch (error) {
+        console.log(error);
+      }
+    }
 
   formatoRequisicion(){
 
