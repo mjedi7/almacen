@@ -9,6 +9,12 @@ const pool = new Pool({
   port: process.env.PORT_BD
 });
 
+const formatearEntero = (valor) => {
+  return Math.round(Number(valor || 0)).toLocaleString('es-MX', {
+    maximumFractionDigits: 0
+  });
+};
+
 // REPORTE: KÁRDEX (Directo a tablas base, sin vistas)
 const reporteKardex = async (req, res) => {
   try {
@@ -137,10 +143,10 @@ const reporteKardex = async (req, res) => {
       return {
         folio: mov.folio || '-',
         plantel_destino: mov.plantel_destino || 'OFICINAS CENTRALES',
-        existencia_inicial: existIni.toFixed(2),
-        ventas_acumuladas: ventas.toFixed(2),
+        existencia_inicial: formatearEntero(existIni),
+        ventas_acumuladas: formatearEntero(ventas),
         importe_total: importeTotal.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-        existencia: existFin.toFixed(2),
+        existencia: formatearEntero(existFin),
         fecha: mov.fecha ? new Date(mov.fecha).toLocaleDateString('es-MX') : ''
       };
     });
@@ -158,14 +164,14 @@ const reporteKardex = async (req, res) => {
         folio: e.folio_compra,
         tipo: e.tipo,
         fecha: e.fecha ? new Date(e.fecha).toLocaleDateString('es-MX') : '',
-        cantidad: Number(e.cantidad).toFixed(2),
+        cantidad: formatearEntero(e.cantidad),
         costo: Number(e.precio_unitario).toFixed(4),
         importe: (Number(e.cantidad) * Number(e.precio_unitario)).toFixed(2)
       })),
       movimientos: movimientosFormateados,
       totales: {
-        entradas: totalEntradas.toFixed(2),
-        salidas: totalSalidas.toFixed(2)
+        entradas: formatearEntero(totalEntradas),
+        salidas: formatearEntero(totalSalidas)
       }
     };
 
