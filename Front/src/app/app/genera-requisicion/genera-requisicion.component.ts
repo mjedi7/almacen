@@ -276,70 +276,44 @@ export class GeneraRequisicionComponent implements OnInit {
       }
     }
 
-  formatoRequisicion(){
-
-    //Muestra la confirmación del usuario 
-      Swal.fire({
+  formatoRequisicion() {
+    // Muestra la confirmación del usuario
+    Swal.fire({
       title: "¿Estas seguro de terminar la lista?",
       text: "Una vez terminada no podrá agregar nuevos artículos ",
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#3085d6",
       cancelButtonColor: "#d33",
-      cancelButtonText:'Cancelar',
+      cancelButtonText: 'Cancelar',
       confirmButtonText: "Si, terminar"
     }).then((result) => {
-    
       if (result.isConfirmed) {
+        // Obtiene el usuario en sesión guardado en el navegador
+        const usuarioSesion =
+          localStorage.getItem('nombre') ||
+          localStorage.getItem('usuario') ||
+          localStorage.getItem('nombreUsuario') ||
+          localStorage.getItem('user') ||
+          'ADMINISTRADOR';
 
-        if(this.requisicion.plantel>31){
+        const queryUsuario = `?usuario=${encodeURIComponent(usuarioSesion)}`;
 
-            //Configuración de instrucciones para recibir un archivo Blob o apdf
-              const httpOptions = {
-        
-            headers: new HttpHeaders({
-              'Content-Type':  'application/json',        
-            } ),responseType: 'blob' as 'arraybuffer'
-        
-          };        
-  
-         this.traer.http.get( this.API_URL+`/formatoRequisicionDG/${this.requisicion.plantel}/${this.requisicion.consecutivo}`,httpOptions)
-        .subscribe((res:any)=>{
-       
-          var file=new Blob([res],{type:'application/pdf'});
-          var fileURL=URL.createObjectURL(file); 
+        // Configuración de instrucciones para recibir un archivo Blob o PDF
+        const httpOptions = {
+          headers: new HttpHeaders({
+            'Content-Type': 'application/json',
+          }),
+          responseType: 'blob' as 'arraybuffer'
+        };
 
-
-            const link = document.createElement('a');
-            link.href = fileURL;
-            link.download = 'Formato_Requisición';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-
-          // console.log(fileURL);
-          // window.open(fileURL); 
-
-          setTimeout(function(){ location.reload(); }, 3000);
-        
-      });
-
-        }else{
-
-              const httpOptions = {
-        
-            headers: new HttpHeaders({
-              'Content-Type':  'application/json',        
-            } ),responseType: 'blob' as 'arraybuffer'
-        
-          };        
-  
-         this.traer.http.get( this.API_URL+`/formatoRequisicion/${this.requisicion.plantel}/${this.requisicion.consecutivo}`,httpOptions)
-        .subscribe((res:any)=>{
-       
-          var file=new Blob([res],{type:'application/pdf'});
-          var fileURL=URL.createObjectURL(file); 
-
+        if (this.requisicion.plantel > 31) {
+          this.traer.http.get(
+            this.API_URL + `/formatoRequisicionDG/${this.requisicion.plantel}/${this.requisicion.consecutivo}${queryUsuario}`,
+            httpOptions
+          ).subscribe((res: any) => {
+            var file = new Blob([res], { type: 'application/pdf' });
+            var fileURL = URL.createObjectURL(file);
 
             const link = document.createElement('a');
             link.href = fileURL;
@@ -348,38 +322,30 @@ export class GeneraRequisicionComponent implements OnInit {
             link.click();
             document.body.removeChild(link);
 
-          // console.log(fileURL);
-          // window.open(fileURL); 
+            setTimeout(function () { location.reload(); }, 3000);
+          });
+        } else {
+          this.traer.http.get(
+            this.API_URL + `/formatoRequisicion/${this.requisicion.plantel}/${this.requisicion.consecutivo}${queryUsuario}`,
+            httpOptions
+          ).subscribe((res: any) => {
+            var file = new Blob([res], { type: 'application/pdf' });
+            var fileURL = URL.createObjectURL(file);
 
-          setTimeout(function(){ location.reload(); }, 3000);
-        
-      });
+            const link = document.createElement('a');
+            link.href = fileURL;
+            link.download = 'Formato_Requisición';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
 
+            setTimeout(function () { location.reload(); }, 3000);
+          });
         }
-
-    
-
-      }else{
-
       }
-
-      });
-  
-    }
-
+    });
+  }
 }
-
-
-
-
-
-
-
-
-
-
-
-
 // import { Component, OnInit } from '@angular/core';
 // import { TraerDatosService } from 'src/app/services/traer-datos.service';
 // import { Requisiciones } from 'src/app/models/nuevoDocumento';
