@@ -256,9 +256,11 @@ export class GenerarDocumentoComponent implements OnInit {
     );
   }
 
-  seleccionarProducto(producto: any) {
-    this.stock.producto = producto.id.toString();
-    this.productoBuscado = producto.descripcion;
-    this.productosFiltrados = [];
+ seleccionarProducto(producto: any) {
+  this.stock.producto = producto.id.toString();
+  this.productoBuscado = producto.descripcion;
+  if (!this.stock.descripcion) {
+    this.stock.descripcion = producto.descripcion || '';
   }
+}
 }
