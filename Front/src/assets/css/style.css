@@ -896,57 +896,66 @@ When click on sidebar toggler and also for tablet
 @media (min-width: 768px) {
   .mini-sidebar .sidebar-nav #sidebarnav li {
     position: relative; }
-  .mini-sidebar .sidebar-nav #sidebarnav > li > ul {
+ 
+    /* SIDEBAR COMPACTO: SUBMENÚS POR CLIC */
+
+.mini-sidebar .sidebar-nav #sidebarnav > li {
+    position: relative;
+}
+
+/* Submenús cerrados */
+.mini-sidebar .sidebar-nav #sidebarnav > li > ul {
     position: absolute;
-    left: 70px;
-    top: 46px;
+    left: 80px;
+    top: 0;
     width: 220px;
-    padding-bottom: 10px;
+    padding: 10px 0;
+    padding-left: 0;
     z-index: 1001;
-    background: #edf0f5;
+    background-color: #9c0031 !important;
     display: none;
-    padding-left: 1px; }
-  .mini-sidebar .user-profile .profile-img {
-    width: 45px; }
-    .mini-sidebar .user-profile .profile-img .setpos {
-      top: -35px; }
-  .mini-sidebar.fix-sidebar .left-sidebar {
-    position: fixed; }
-  .mini-sidebar .sidebar-nav #sidebarnav > li:hover > ul {
-    height: auto !important;
-    overflow: auto; }
-  .mini-sidebar .sidebar-nav #sidebarnav > li:hover > ul,
-  .mini-sidebar .sidebar-nav #sidebarnav > li:hover > ul.collapse {
-    display: block; }
-  .mini-sidebar .sidebar-nav #sidebarnav > li > a.has-arrow:after {
-    display: none; }
-  .mini-sidebar .left-sidebar {
-    width: 70px; }
-  .mini-sidebar .sidebar-nav #sidebarnav .user-profile > a {
-    padding: 12px 20px; }
-  .mini-sidebar .scroll-sidebar {
-    padding-bottom: 0px;
-    position: absolute; }
-  .mini-sidebar .hide-menu,
-  .mini-sidebar .nav-small-cap,
-  .mini-sidebar .sidebar-footer,
-  .mini-sidebar .user-profile .profile-text,
-  .mini-sidebar > .label {
-    display: none; }
-  .mini-sidebar .nav-devider {
-    width: 70px; }
-  .mini-sidebar .sidebar-nav {
-    background: transparent; }
-  .mini-sidebar .sidebar-nav #sidebarnav > li > a {
+    height: auto;
+    overflow: visible;
+    box-shadow: 10px 10px 30px rgba(0, 0, 0, 0.3);
+    border-radius: 0 8px 8px 0;
+}
+
+/* Submenú abierto mediante clic */
+.mini-sidebar .sidebar-nav #sidebarnav > li > ul.in {
+    display: block !important;
+}
+
+/* Ocultar flecha */
+.mini-sidebar .sidebar-nav #sidebarnav > li > a.has-arrow:after {
+    display: none;
+}
+
+/* Elementos principales */
+.mini-sidebar .sidebar-nav #sidebarnav > li > a {
     padding: 12px 24px;
-    width: 70px; }
-  .mini-sidebar .sidebar-nav #sidebarnav > li:hover > a {
-    width: 290px;
-    background: #edf0f5; }
-    .mini-sidebar .sidebar-nav #sidebarnav > li:hover > a .hide-menu {
-      display: inline; }
-    .mini-sidebar .sidebar-nav #sidebarnav > li:hover > a .label {
-      display: none; } }
+    width: 70px;
+}
+
+/* No expandir los elementos al pasar el cursor */
+.mini-sidebar .sidebar-nav #sidebarnav > li:hover > a {
+    width: 70px;
+}
+
+.mini-sidebar .sidebar-nav #sidebarnav > li:hover > a .hide-menu {
+    display: none;
+}
+
+.mini-sidebar .sidebar-nav #sidebarnav > li:hover > a .label {
+    display: none;
+}
+
+/* Opciones del submenú */
+.mini-sidebar .sidebar-nav #sidebarnav > li > ul > li > a {
+    display: block;
+    padding: 10px 20px;
+    color: #fff;
+    white-space: nowrap;
+}}
 
 @media (max-width: 767px) {
   .mini-sidebar .left-sidebar {
