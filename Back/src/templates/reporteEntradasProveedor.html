@@ -53,7 +53,7 @@
     <thead>
       <tr>
         <th style="width: 14%;">Folio</th>
-        <th style="width: 36%;">Partida / Concepto</th>
+        <th style="width: 36%;">Artículo / Concepto</th>
         <th style="width: 12%;">Fecha</th>
         <th style="width: 12%; text-align: right;">Importe</th>
         <th style="width: 12%; text-align: right;">Impuesto</th>
@@ -65,7 +65,7 @@
       {{#each registros}}
       <tr>
         <td class="text-center">{{this.folioFactura}}</td>
-        <td class="text-left">{{#if this.partida}}{{this.partida}}{{else}}{{this.proveedor}}{{/if}}</td>
+        <td class="text-left">{{#if this.articulo}}{{this.articulo}}{{else}}{{this.concepto}}{{/if}}</td>
         <td class="text-center">{{this.fechaCompra}}</td>
         <td class="text-right nowrap">{{this.importe}}</td>
         <td class="text-right nowrap">{{this.impuesto}}</td>

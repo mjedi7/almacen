@@ -171,15 +171,15 @@
   </div>
 
 
-    <!-- MENSAJE INICIAL -->
-  
-      <div class="justify-content-center">
-          <div class="alert alert-info" *ngIf="!idPartidaSeleccionada">
-          
-            Seleccione una partida para mostrar los artículos registrados.
-          
-          </div>
-      </div>
+  <!-- MENSAJE INICIAL -->
+
+  <div class="justify-content-center">
+    <div class="alert alert-info" *ngIf="!idPartidaSeleccionada">
+
+      Seleccione una partida para mostrar los artículos registrados.
+
+    </div>
+  </div>
 
   <!-- CARGANDO -->
 
@@ -222,21 +222,38 @@
 
             <!-- CLAVE -->
 
-            <th style="width: 10%;">
+            <th style="width: 15%;">
               Clave
             </th>
 
             <!-- DESCRIPCIÓN -->
 
-            <th style="width: 75%;">
+            <th style="width: 25%;">
               Descripción
             </th>
 
-
             <!-- UNIDAD -->
 
-            <th style="width: 15%;">
+            <th style="width: 13%;">
               Unidad de medida
+            </th>
+
+            <!-- PRECIO -->
+
+            <th style="width: 13%;">
+              Precio
+            </th>
+
+            <!-- PROVEEDOR -->
+
+            <th style="width: 22%;">
+              Proveedor
+            </th>
+
+            <!-- AÑO DE COMPRA -->
+
+            <th style="width: 12%;">
+              Año de compra
             </th>
 
           </tr>
@@ -270,7 +287,6 @@
 
             </td>
 
-
             <!-- UNIDAD DE MEDIDA -->
 
             <td>
@@ -278,6 +294,39 @@
               {{
                 articulo.nombre_medida
                   || 'Sin especificar'
+              }}
+
+            </td>
+
+            <!-- PRECIO -->
+
+            <td>
+
+              {{
+                articulo.precio_formateado
+                  || ('$0.00')
+              }}
+
+            </td>
+
+            <!-- PROVEEDOR -->
+
+            <td>
+
+              {{
+                articulo.proveedor
+                  || 'Sin proveedor'
+              }}
+
+            </td>
+
+            <!-- AÑO DE COMPRA -->
+
+            <td>
+
+              {{
+                articulo.anio_compra
+                  || '—'
               }}
 
             </td>

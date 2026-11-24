@@ -9,6 +9,11 @@ const pool = new Pool({
   port: process.env.PORT_BD
 });
 
+const MESES = [
+  'ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO',
+  'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'
+];
+
 const formatearFecha = (fecha) => {
   if (!fecha) return '';
   const [anio, mes, dia] = fecha.split('-');
@@ -24,43 +29,78 @@ const formatearMoneda = (valor) => {
   });
 };
 
-const validarFechas = (fechaIni, fechaFin, fechaReporte) => {
-  if (!fechaIni || !fechaFin || !fechaReporte) {
-    return 'Las fechas inicial, final y de reporte son obligatorias';
+const resolverRangoMensual = (body) => {
+  const { mes, anio, fechaIni, fechaFin } = body;
+
+  if (mes && anio) {
+    const mesNum = Number(mes);
+    const anioNum = Number(anio);
+    if (!Number.isInteger(mesNum) || mesNum < 1 || mesNum > 12 || !Number.isInteger(anioNum) || anioNum < 2000) {
+      return { error: 'El mes o año seleccionado no es válido' };
+    }
+    const mesStr = String(mesNum).padStart(2, '0');
+    const ultimoDia = new Date(anioNum, mesNum, 0).getDate();
+    const ultimoDiaStr = String(ultimoDia).padStart(2, '0');
+
+    return {
+      fechaIni: `${anioNum}-${mesStr}-01`,
+      fechaFin: `${anioNum}-${mesStr}-${ultimoDiaStr}`,
+      nombreMes: MESES[mesNum - 1],
+      anioNum
+    };
   }
+
+  if (!fechaIni || !fechaFin) {
+    return { error: 'Debes enviar mes y año, o bien fechaIni y fechaFin' };
+  }
+
   const formatoFecha = /^\d{4}-\d{2}-\d{2}$/;
-  if (!formatoFecha.test(fechaIni) || !formatoFecha.test(fechaFin) || !formatoFecha.test(fechaReporte)) {
-    return 'Las fechas deben tener el formato YYYY-MM-DD';
+  if (!formatoFecha.test(fechaIni) || !formatoFecha.test(fechaFin)) {
+    return { error: 'Las fechas deben tener el formato YYYY-MM-DD' };
   }
   if (fechaIni > fechaFin) {
-    return 'La fecha inicial no puede ser posterior a la fecha final';
+    return { error: 'La fecha inicial no puede ser posterior a la fecha final' };
   }
-  return null;
+
+  const [anioStr, mesStr] = fechaIni.split('-');
+  const mesIdx = Number(mesStr) - 1;
+
+  return {
+    fechaIni,
+    fechaFin,
+    nombreMes: MESES[mesIdx] || '',
+    anioNum: Number(anioStr)
+  };
 };
 
 /**
- * Genera el reporte dinámico de Resumen de Almacén (Año Actual y Año Anterior).
+ * Genera el reporte mensual de Resumen de Almacén (Año Actual y Año Anterior).
  * Ruta POST /reporte/resumen-almacen
  */
 const generarReporteResumenAlmacen = async (req, res) => {
   try {
-    const { fechaIni, fechaFin, fechaReporte, usuario } = req.body;
+    const { fechaReporte, usuario } = req.body;
 
-    const errorValidacion = validarFechas(fechaIni, fechaFin, fechaReporte);
-    if (errorValidacion) {
-      return res.status(400).json({ error: errorValidacion });
+    const formatoFecha = /^\d{4}-\d{2}-\d{2}$/;
+    if (!fechaReporte || !formatoFecha.test(fechaReporte)) {
+      return res.status(400).json({ error: 'La fecha del reporte es obligatoria y debe tener formato YYYY-MM-DD' });
     }
 
+    const rango = resolverRangoMensual(req.body);
+    if (rango.error) {
+      return res.status(400).json({ error: rango.error });
+    }
+
+    const { fechaIni, fechaFin, nombreMes } = rango;
     const anioActual = parseInt(fechaFin.split('-')[0], 10);
     const anioAnterior = anioActual - 1;
 
-    // CONSULTA SQL INTEGRANDO LA TABLA ALMACEN, COMPRAS Y MOVIMIENTOS
     const consulta = `
       SELECT 
         cp.clave AS "noPartida",
         cp.descripcion AS "partida",
         
-        -- Saldo inicial Año Anterior (Existencias en almacén valorizadas con costos al inicio del año anterior)
+        -- Saldo inicial del mes en el Año Anterior
         COALESCE((
           SELECT SUM(COALESCE(alm.existencias, 0) * COALESCE(cos.precio_unitario, 0))
           FROM almacen alm
@@ -69,7 +109,7 @@ const generarReporteResumenAlmacen = async (req, res) => {
             AND alm.fecha_adquisicion::date < ($1::date - INTERVAL '1 year')
         ), 0) AS "saldoInicialAnterior",
         
-        -- Saldo inicial Año Actual (Existencias valorizadas antes de fechaIni)
+        -- Saldo inicial del mes en el Año Actual
         COALESCE((
           SELECT SUM(COALESCE(alm.existencias, 0) * COALESCE(cos.precio_unitario, 0))
           FROM almacen alm
@@ -78,7 +118,7 @@ const generarReporteResumenAlmacen = async (req, res) => {
             AND alm.fecha_adquisicion::date < $1::date
         ), 0) AS "saldoInicialActual",
         
-        -- Entradas del periodo (Compras realizadas entre fechaIni y fechaFin)
+        -- Entradas del mes (Compras realizadas entre fechaIni y fechaFin)
         COALESCE((
           SELECT SUM(COALESCE(comp.total_articulos, 0) * COALESCE(cos_c.precio_unitario, 0))
           FROM compras comp
@@ -88,7 +128,7 @@ const generarReporteResumenAlmacen = async (req, res) => {
             AND comp.fecha_compra::date BETWEEN $1::date AND $2::date
         ), 0) AS "entradasPeriodo",
         
-        -- Salidas Año Anterior dentro del periodo equivalente
+        -- Salidas del mes equivalente en el Año Anterior
         COALESCE((
           SELECT SUM(COALESCE(mov.num_articulos_solicitados, 0) * COALESCE(cos_m.precio_unitario, 0))
           FROM movimientosdg mov
@@ -98,7 +138,7 @@ const generarReporteResumenAlmacen = async (req, res) => {
             AND mov.fecha::date BETWEEN ($1::date - INTERVAL '1 year') AND ($2::date - INTERVAL '1 year')
         ), 0) AS "salidasAnterior",
         
-        -- Salidas del periodo en el Año Actual
+        -- Salidas del mes en el Año Actual
         COALESCE((
           SELECT SUM(COALESCE(mov.num_articulos_solicitados, 0) * COALESCE(cos_m.precio_unitario, 0))
           FROM movimientosdg mov
@@ -129,7 +169,6 @@ const generarReporteResumenAlmacen = async (req, res) => {
       const salAnt = Number(row.salidasAnterior);
       const salAct = Number(row.salidasActual);
 
-      // Freno en $0.00 usando Math.max para evitar números negativos por desajustes históricos
       const saldoFinalAnterior = Math.max(0, sInitAnt - salAnt);
       const saldoFinalActual = Math.max(0, sInitAct + entradas - salAct);
 
@@ -158,10 +197,15 @@ const generarReporteResumenAlmacen = async (req, res) => {
     const saldoAlmacenFinalAnterior = tSaldoAnterior - tSalidasAnterior;
     const saldoAlmacenFinalActual = tSaldoActual + tEntradas - tSalidasActual;
 
+    const etiquetaPeriodo = nombreMes
+      ? `MES DE ${nombreMes} (${anioAnterior} Y ${anioActual}) — DEL ${formatearFecha(fechaIni)} AL ${formatearFecha(fechaFin)}`
+      : `ENTRADAS Y SALIDAS ${anioAnterior} Y ${anioActual} DEL ${formatearFecha(fechaIni)} AL ${formatearFecha(fechaFin)}`;
+
     const datosPlantilla = {
       usuario: usuario || 'USUARIO NO IDENTIFICADO',
-      titulo: 'RESUMEN ALMACÉN',
-      subtitulo: `ENTRADAS Y SALIDAS ${anioAnterior} Y ${anioActual} DEL ${formatearFecha(fechaIni)} AL ${formatearFecha(fechaFin)}`,
+      titulo: 'RESUMEN ALMACÉN MENSUAL',
+      subtitulo: etiquetaPeriodo,
+      mes: nombreMes,
       anioAnterior,
       anioActual,
       fechaInicio: formatearFecha(fechaIni),
@@ -193,7 +237,7 @@ const generarReporteResumenAlmacen = async (req, res) => {
       { landscape: true }
     );
 
-    const nombreArchivo = `resumen_almacen_${fechaIni}_al_${fechaFin}.pdf`;
+    const nombreArchivo = `resumen_almacen_mensual_${fechaIni}_al_${fechaFin}.pdf`;
 
     res.set({
       'Content-Type': 'application/pdf',

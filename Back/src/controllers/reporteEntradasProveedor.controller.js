@@ -54,12 +54,12 @@ const generarReporteEntradasProveedor = async (req, res) => {
 
     const esCompra = req.body.modo === 'compras';
 
-    // Consultas limpias utilizando tablas operativas reales (sin vistas fantasmas)
     const consulta = esCompra ? `
       SELECT
         m.folio_transferencia AS folio_factura,
         c.id_proveedor,
         COALESCE(cp.razon_social, 'PROVEEDOR NO IDENTIFICADO') AS razon_social,
+        COALESCE(ca.descripcion, 'SIN DESCRIPCIÓN') AS descripcion_articulo,
         m.fecha AS fecha_compra,
         (COALESCE(m.num_articulos_solicitados, 0) * COALESCE(c.precio_unitario, 0)) AS importe,
         ((COALESCE(m.num_articulos_solicitados, 0) * COALESCE(c.precio_unitario, 0)) * 0.16) AS impuesto,
@@ -78,6 +78,7 @@ const generarReporteEntradasProveedor = async (req, res) => {
         m.folio_transferencia AS folio_factura,
         c.id_proveedor AS id_proveedor,
         COALESCE(cp.razon_social, 'PROVEEDOR NO IDENTIFICADO') AS razon_social,
+        COALESCE(ca.descripcion, 'SIN DESCRIPCIÓN') AS descripcion_articulo,
         m.fecha AS fecha_compra,
         (COALESCE(m.num_articulos_solicitados, 0) * COALESCE(c.precio_unitario, 0)) AS importe,
         ((COALESCE(m.num_articulos_solicitados, 0) * COALESCE(c.precio_unitario, 0)) * 0.16) AS impuesto,
@@ -132,6 +133,9 @@ const generarReporteEntradasProveedor = async (req, res) => {
     const registros = resultadoCompras.rows.map((registro) => ({
       folioFactura: registro.folio_factura || '',
       proveedor: registro.razon_social,
+      articulo: registro.descripcion_articulo,
+      concepto: registro.descripcion_articulo,
+      descripcion: registro.descripcion_articulo,
       fechaCompra: registro.fecha_compra
         ? new Date(registro.fecha_compra).toLocaleDateString('es-MX', { timeZone: 'UTC' })
         : '',

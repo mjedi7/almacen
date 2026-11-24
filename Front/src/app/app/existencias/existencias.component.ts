@@ -69,7 +69,7 @@ export class ExistenciasComponent implements OnInit {
   esAdministrativo: boolean = localStorage.getItem('permiso') === '3';
   esAdministrativoPlantel: boolean = false;
 
-  constructor(private traer: TraerDatosService) {}
+  constructor(private traer: TraerDatosService) { }
 
   ngOnInit(): void {
     const fecha = formatDate(new Date(), 'dd-MM-yyyy', 'en-US');
@@ -365,7 +365,10 @@ export class ExistenciasComponent implements OnInit {
         `${this.API_URL}/getExistencias/${idplantel}`
       ).subscribe({
         next: (res: any) => {
-          this.existencias = res;
+          // Filtra únicamente artículos cuya existencia sea mayor a 0
+          this.existencias = (res || []).filter(
+            (item: any) => Number(item.existencias) > 0
+          );
           this.dtTrigger.next(null);
         },
         error: (err: any) => {
@@ -417,7 +420,7 @@ export class ExistenciasComponent implements OnInit {
 
     if (
       this.UsarArticulo.cantidadAUtilizar >
-        this.UsarArticulo.cantidadDisponible ||
+      this.UsarArticulo.cantidadDisponible ||
       this.UsarArticulo.cantidadAUtilizar <= 0
     ) {
       Swal.fire({
@@ -470,6 +473,11 @@ export class ExistenciasComponent implements OnInit {
       return;
     }
 
+    const usuarioSesion =
+      localStorage.getItem('nombre') ||
+      localStorage.getItem('usuario') ||
+      'ADMINISTRADOR'
+
     Swal.fire({
       title: 'Generando Reporte...',
       text: 'Por favor espere un momento',
@@ -485,7 +493,7 @@ export class ExistenciasComponent implements OnInit {
     };
 
     this.traer.http.get(
-      `${this.API_URL}/reporte/general-plantel/${this.verSeleccion}`,
+      `${this.API_URL}/reporte/general-plantel/${this.verSeleccion}?usuario=${encodeURIComponent(usuarioSesion)}`,
       httpOptions
     ).subscribe({
       next: (res: any) => {

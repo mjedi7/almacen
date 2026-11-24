@@ -24,25 +24,27 @@ const ReporteGeneralPorPlantel = async (req, res) => {
     );
     const plantel = (plantelResult.rows && plantelResult.rows[0]) || { descripcion: 'PLANTEL NO ESPECIFICADO' };
 
-    // 2. Existencias
+    // 2. Existencias (excluyendo 0 y negativos)
     const articulosResult = await pool.query(
       `SELECT existencias, LOWER(nombre_producto) AS nombre_producto 
        FROM almacen 
-       WHERE id_centrotrabajo = $1 
+       WHERE id_centrotrabajo = $1
+         AND COALESCE(existencias, 0) > 0
        ORDER BY nombre_producto ASC`,
       [idPlantel]
     );
 
     const filas = articulosResult.rows || articulosResult;
-    const articulos = filas.map(item => ({
-      existencias: item.existencias,
-      nombre_producto: item.nombre_producto 
-        ? item.nombre_producto.charAt(0).toUpperCase() + item.nombre_producto.slice(1) 
-        : ''
-    }));
+    const articulos = filas
+      .filter(item => Number(item.existencias || 0) > 0)
+      .map(item => ({
+        existencias: item.existencias,
+        nombre_producto: item.nombre_producto 
+          ? item.nombre_producto.charAt(0).toUpperCase() + item.nombre_producto.slice(1) 
+          : ''
+      }));
 
     // 3. Obtener el usuario autenticado dinámicamente
-    // Revisa req.user (JWT/sesión), query params (?usuario=Marisela), headers o body
     const usuarioSesion =
       req.user?.nombre ||
       req.user?.nombre_usuario ||
@@ -51,13 +53,13 @@ const ReporteGeneralPorPlantel = async (req, res) => {
       req.query?.usuario ||
       req.body?.usuario ||
       req.headers['x-usuario'] ||
-      'MARISELA'; // Valor de respaldo si no viene en el token/request
+      'MARISELA';
 
     // 4. Datos para la plantilla
     const datosPlantilla = {
       plantel,
       articulos,
-      usuario: usuarioSesion // Pasa el usuario dinámico al generador
+      usuario: usuarioSesion
     };
 
     // 5. Generación centralizada con pdfGenerator

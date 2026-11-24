@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Requisición de Materiales por Plantel</title>
+</head>
+
+<body class="report">
+
+  <!-- Banner superior institucional -->
+  {{#if bannerBase64}}
+  <div class="report-banner">
+    <img src="{{bannerBase64}}" alt="Banner Institucional">
+  </div>
+  {{/if}}
+
+  <!-- Encabezado institucional -->
+  <header class="report-heading">
+    <p class="report-heading__institution">
+      Colegio de Estudios Científicos y Tecnológicos del Estado de Veracruz
+    </p>
+    <h1 class="report-heading__institution" style="font-size: 10pt; margin-top: 4px;">
+      {{#if titulo}}{{titulo}}{{else}}REQUISICIÓN DE MATERIALES POR PLANTEL{{/if}}
+    </h1>
+  </header>
+
+  <!-- Ficha de datos de la requisición -->
+  <table class="table-meta-solicitud">
+    <thead>
+      <tr>
+        <th style="width: 55%; text-align: left;">PLANTEL / CENTRO DE TRABAJO</th>
+        <th style="width: 22%;">FOLIO REQUISICIÓN</th>
+        <th style="width: 23%;">FECHA</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="text-left font-bold">{{plantel}}</td>
+        <td class="font-bold">{{folio}}</td>
+        <td>{{fecha}}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Tabla de artículos solicitados -->
+  <table class="report-table">
+    <thead>
+      <tr>
+        <th style="width: 10%;">NO.</th>
+        <th style="width: 20%;">CANTIDAD SOLICITADA</th>
+        <th style="width: 70%; text-align: left;">DESCRIPCIÓN DEL ARTÍCULO</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#if articulos.length}}
+        {{#each articulos}}
+        <tr>
+          <td class="text-center">{{this.numero}}</td>
+          <td class="text-center font-bold">{{this.cantidad}}</td>
+          <td class="text-left">{{primeraMayuscula this.nom_articulo}}</td>
+        </tr>
+        {{/each}}
+      {{else}}
+        <tr>
+          <td colspan="3" class="empty-state">
+            No se encontraron artículos registrados para esta requisición.
+          </td>
+        </tr>
+      {{/if}}
+    </tbody>
+    {{#if articulos.length}}
+    <tfoot>
+      <tr>
+        <td class="text-right font-bold">TOTAL:</td>
+        <td class="text-center font-bold">{{totalArticulos}}</td>
+        <td class="text-left">({{totalPartidas}} artículos distintos solicitados)</td>
+      </tr>
+    </tfoot>
+    {{/if}}
+  </table>
+
+  <!-- Bloque de cierre empujado automáticamente al fondo por margin-top: auto -->
+  <div class="cierre-reporte">
+    <div class="bloque-firmas-ultima-hoja">
+      <div class="grid-firmas">
+        <div class="firma-col">
+          <div class="titulo-rol">SOLICITA</div>
+          <div class="linea-firma"></div>
+          <div class="nombre-firmante">{{usuario}}</div>
+          <div class="puesto-firmante">{{plantel}}</div>
+        </div>
+
+        <div class="firma-col">
+          <div class="titulo-rol">AUTORIZA / RECIBE</div>
+          <div class="linea-firma"></div>
+          <div class="nombre-firmante">DEPARTAMENTO DE RECURSOS MATERIALES</div>
+          <div class="puesto-firmante">Y SERVICIOS GENERALES</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+
+</html>

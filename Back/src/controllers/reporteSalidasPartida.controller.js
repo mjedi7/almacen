@@ -34,6 +34,8 @@ const generarReporteSalidasXPartida = async (req, res) => {
       condicionPartida = `AND par.clave = $${params.length}`;
     }
 
+    // Se agrupa únicamente por Partida, Plantel (ct) y Proveedor (pro)
+    // Los folios de transferencia de ese mismo plantel y proveedor se unifican separados por coma
     const query = `
       SELECT 
         par.clave AS "partida_clave",
@@ -41,38 +43,35 @@ const generarReporteSalidasXPartida = async (req, res) => {
         ct.descripcion AS "centro_trabajo",
         ct.codigo AS "centro_codigo",
         pro.razon_social AS "proveedor",
-        com.folio_compra AS "folio_compra",
-        com.fecha_compra AS "fecha_compra",
+        COALESCE(
+          STRING_AGG(DISTINCT mdg.folio_transferencia::TEXT, ', ' ORDER BY mdg.folio_transferencia::TEXT),
+          '-'
+        ) AS "folio_compra",
         SUM(mdg.num_articulos_solicitados * cos.precio_unitario) AS "total_movimiento"
       FROM movimientosdg mdg
         INNER JOIN centro_trabajo ct ON mdg.id_centrotrabajo_transfiere = ct.id
         INNER JOIN costos cos ON cos.id = mdg.id_costos
         INNER JOIN cat_proveedores pro ON pro.id = cos.id_proveedor
-        LEFT JOIN LATERAL (SELECT
-          string_agg(DISTINCT c.folio_compra, ', ' ORDER BY c.folio_compra) AS folio_compra,
-          string_agg(DISTINCT TO_CHAR(c.fecha_compra,'DD/MM/YYYY'), ', ') AS fecha_compra
-          FROM compras c WHERE c.id_costo=cos.id AND c.esactivo IS TRUE) com ON true
         INNER JOIN cat_articulos art ON art.id = cos.id_articulo
         INNER JOIN cat_partidas par ON par.id = art.id_partidas
       WHERE mdg.fecha::DATE >= TO_DATE($1, 'DD/MM/YYYY')
         AND mdg.fecha::DATE <= TO_DATE($2, 'DD/MM/YYYY')
         ${condicionPartida}
       GROUP BY 
-        par.clave, par.descripcion, ct.descripcion, ct.codigo, 
-        pro.razon_social, com.folio_compra, com.fecha_compra
-      ORDER BY par.clave ASC, ct.codigo ASC, com.folio_compra ASC
+        par.clave, par.descripcion, ct.descripcion, ct.codigo, pro.razon_social
+      ORDER BY par.clave ASC, ct.codigo ASC, pro.razon_social ASC
     `;
 
     const { rows } = await pool.query(query, params);
-    console.log(`>>> [DEBUG] Filas encontradas: ${rows.length}`);
+    console.log(`>>> [DEBUG] Filas unificadas encontradas: ${rows.length}`);
 
     // Agrupación por partida
-    let granTotal = 0;
+    let subtotalGeneral = 0;
     const gruposMap = new Map();
 
     for (const item of rows) {
       const monto = Number(item.total_movimiento || 0);
-      granTotal += monto;
+      subtotalGeneral += monto;
 
       const claveP = item.partida_clave;
       if (!gruposMap.has(claveP)) {
@@ -91,33 +90,59 @@ const generarReporteSalidasXPartida = async (req, res) => {
         centro_trabajo: item.centro_trabajo,
         proveedor: capitalizar(item.proveedor),
         folio_compra: item.folio_compra,
-        fecha_compra: item.fecha_compra,
         monto: monto.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
       });
     }
 
-    const gruposPartidas = Array.from(gruposMap.values()).map(g => ({
-      ...g,
-      subtotalTexto: g.subtotal.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-    }));
+    const formatoMoneda = (valor) =>
+      valor.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    // Calcular Subtotal, I.V.A. (16%) y Total con IVA por cada partida
+    const gruposPartidas = Array.from(gruposMap.values()).map(g => {
+      const ivaGrupo = g.subtotal * 0.16;
+      const totalGrupo = g.subtotal + ivaGrupo;
+
+      return {
+        ...g,
+        subtotalTexto: formatoMoneda(g.subtotal),
+        ivaTexto: formatoMoneda(ivaGrupo),
+        totalTexto: formatoMoneda(totalGrupo)
+      };
+    });
+
+    const ivaGeneral = subtotalGeneral * 0.16;
+    const granTotalConIva = subtotalGeneral + ivaGeneral;
 
     const hoy = new Date();
     const dd = String(hoy.getDate()).padStart(2, '0');
     const mm = String(hoy.getMonth() + 1).padStart(2, '0');
     const yyyy = hoy.getFullYear();
 
+    const usuarioSesion = (
+      usuario ||
+      req.query?.usuario ||
+      req.user?.nombre ||
+      req.user?.usuario ||
+      ''
+    ).toString().trim() || 'ADMINISTRADOR';
+
     const templateData = {
       tituloAlmacen: 'Almacén General',
       periodo: `Del ${fecha_inicio} al ${fecha_fin}`,
       gruposPartidas,
       totalRegistrosImpresos: rows.length.toLocaleString('es-MX'),
-      granTotal: granTotal.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-      usuario: usuario || 'ADMINISTRADOR',
+      subtotalGeneral: formatoMoneda(subtotalGeneral),
+      ivaGeneral: formatoMoneda(ivaGeneral),
+      granTotal: formatoMoneda(granTotalConIva),
+      usuario: usuarioSesion,
       fechaImpresion: `${dd}/${mm}/${yyyy}`
     };
 
-    // Asegúrate de que el nombre del archivo coincida exactamente con el que está en Back/src/templates/
-    const pdfBuffer = await generarPDF('reporteSalidasPartida.html', templateData, { landscape: false });
+    const pdfBuffer = await generarPDF('reporteSalidasPartida.html', templateData, {
+      tipoDiseno: 'con-pie',
+      estamparCenefa: true,
+      landscape: false
+    });
 
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Length', pdfBuffer.length);
