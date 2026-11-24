@@ -7,26 +7,15 @@ import { BehaviorSubject } from 'rxjs';
 export class SidebarService {
 
  private miniSubject = new BehaviorSubject<boolean>(false);
-  public isMini$ = this.miniSubject.asObservable();
+public isMini$ = this.miniSubject.asObservable();
 
-  toggle(): void {
-    const nuevoEstado = !this.miniSubject.value;
-    this.setMini(nuevoEstado);
-  }
+toggle(): void {
+  this.setMini(!this.miniSubject.value);
+}
 
-  setMini(mini: boolean): void {
-    this.miniSubject.next(mini);
-
-    const wrapper = document.getElementById('main-wrapper');
-    if (wrapper) {
-      if (mini) {
-        wrapper.classList.add('mini-sidebar');
-      } else {
-        wrapper.classList.remove('mini-sidebar');
-      }
-    }
-  }
-
+setMini(mini: boolean): void {
+  this.miniSubject.next(mini);
+}
 
   // ALMACÉN
   menu: any[] = [

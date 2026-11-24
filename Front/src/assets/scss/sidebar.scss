@@ -218,10 +218,15 @@ When click on sidebar toggler and also for tablet
         height: auto !important;
         overflow: auto;
     }
-    .mini-sidebar .sidebar-nav #sidebarnav > li:hover > ul,
-    .mini-sidebar .sidebar-nav #sidebarnav > li:hover > ul.collapse {
-        display: block;
-    }
+    /* El submenú flotante solo aparece al seleccionar el módulo */
+    .mini-sidebar .sidebar-nav #sidebarnav > li.active > ul,
+    .mini-sidebar .sidebar-nav #sidebarnav > li.selected > ul,
+    .mini-sidebar .sidebar-nav #sidebarnav > li.mm-active > ul {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    }   
     .mini-sidebar .sidebar-nav #sidebarnav > li > a.has-arrow:after {
         display: none;
     }

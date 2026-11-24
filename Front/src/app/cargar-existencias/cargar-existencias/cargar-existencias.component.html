@@ -62,55 +62,55 @@
 
     </div>
 
-    <!-- ARTÍCULO Y CANTIDAD -->
-    <div class="row mb-4">
+    
+<!-- ARTÍCULO Y CANTIDAD -->
+<div class="row mb-4">
 
-      <!-- ARTÍCULO -->
-      <div class="form-group col-md-9">
+  <!-- ARTÍCULO -->
+  <div class="form-group col-md-9">
 
-        <label for="id_articulo">
-          <b>Artículo</b>
-        </label>
+    <label for="id_articulo">
+      <b>Artículo</b>
+    </label>
 
-        <input
-          type="text"
-          id="id_articulo"
-          name="id_articulo"
-          class="form-control"
-          [(ngModel)]="articuloBuscado"
-          (input)="onArticuloInput()"
-          [disabled]="
-            !partidaSeleccionadaId ||
-            cargandoArticulos
-          "
-          list="listaArticulos"
-          autocomplete="off"
-          placeholder="Escriba clave o descripción del artículo..."
-          required
-        >
+    <select
+      id="id_articulo"
+      name="id_articulo"
+      class="form-control"
+      [(ngModel)]="articuloBuscado"
+      (ngModelChange)="onArticuloInput()"
+      [disabled]="
+        !partidaSeleccionadaId ||
+        cargandoArticulos
+      "
+      required
+    >
 
-        <datalist id="listaArticulos">
+      <option value="" disabled>
+        Seleccione un artículo...
+      </option>
 
-          <option
-            *ngFor="let art of articulos"
-            [value]="art.clave + ' - ' + art.descripcion"
-          >
-          </option>
+      <option
+        *ngFor="let art of articulos"
+        [value]="art.clave + ' - ' + art.descripcion"
+      >
+        {{ art.clave }} - {{ art.descripcion }}
+      </option>
 
-        </datalist>
+    </select>
 
-        <small
-          class="text-muted"
-          *ngIf="
-            partidaSeleccionadaId &&
-            !cargandoArticulos &&
-            articulos.length === 0
-          "
-        >
-          No se encontraron artículos activos para esta partida.
-        </small>
+    <small
+      class="text-muted"
+      *ngIf="
+        partidaSeleccionadaId &&
+        !cargandoArticulos &&
+        articulos.length === 0
+      "
+    >
+      No se encontraron artículos activos para esta partida.
+    </small>
 
-      </div>
+  </div>
 
       <!-- CANTIDAD -->
       <div class="form-group col-md-3">
