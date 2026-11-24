@@ -229,121 +229,91 @@ export class GeneraRequisicionComponent implements OnInit {
 
   }
 
-    //Consulta la lista de productos agregados hasta el momento
+    // Consulta la lista de productos agregados hasta el momento
     getListaArticulosRequisicion(){
 
-    //Limpia y destruye la tabla DataTables previa si ya existía en pantalla
-    $('#articulos').DataTable().clear();
+      $('#articulos').DataTable().clear();
     $('#articulos').DataTable().draw();
-     $('#articulos').DataTable().destroy();
+    $('#articulos').DataTable().destroy();
   
-    try{
-
-      //Configura las opciones visuales de la tabla 
-      this.dtOptions = {
-        pagingType: 'full_numbers',
-        pageLength: 10,
-        searching:false,
-        processing:true,
-        destroy:true,
-        language:{
-          url:'//cdn.datatables.net/plug-ins/1.12.1/i18n/es-MX.json'
-        },
-  
-      };
-
-         var folio=this.requisicion.consecutivo;
-         var id=this.requisicion.plantel;
-
-         //Consulta la lista de articulos guardados para este folio e id de plantel 
-          this.traer.http.get(this.API_URL+`/getListaArticulosRequisicion/${folio}/${id}`)
-          .subscribe((res)=>{
-        
-            this.articulosRequisicion=res;//  Se guarda la lista 
-            console.log(this.articulosRequisicion);
-    
-            this.dtTrigger.next();
-
-              //Muestra o oculta el botón de transferir segun si hay elementos
-             if(this.articulosRequisicion.length>0){
-              this.mostrarBotonTransferir=true;
-            }else{
-              this.mostrarBotonTransferir=false;
+      try {
+        this.dtOptions = {
+          pagingType: 'full_numbers',
+          pageLength: 10,
+          searching: false,
+          processing: true,
+          destroy: true,
+          language: {
+            processing: 'Procesando...',
+            lengthMenu: 'Mostrar _MENU_ registros',
+            zeroRecords: 'No se encontraron resultados',
+            emptyTable: 'Ningún dato disponible en esta tabla',
+            info: 'Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros',
+            infoEmpty: 'Mostrando registros del 0 al 0 de un total de 0 registros',
+            infoFiltered: '(filtrado de un total de _MAX_ registros)',
+            search: 'Buscar:',
+            paginate: {
+              first: 'Primero',
+              last: 'Último',
+              next: 'Siguiente',
+              previous: 'Anterior'
             }
-            
+          }
+        };
+
+        const folio = this.requisicion.consecutivo;
+        const id = this.requisicion.plantel;
+
+        this.traer.http.get(`${this.API_URL}/getListaArticulosRequisicion/${folio}/${id}`)
+          .subscribe((res) => {
+            this.articulosRequisicion = res;
+            this.dtTrigger.next(null);
+
+            this.mostrarBotonTransferir = this.articulosRequisicion.length > 0;
           });    
-    
-    }catch(error){
-      console.log(error)
-    
+      } catch (error) {
+        console.log(error);
+      }
     }
 
-  }
-
-  formatoRequisicion(){
-
-    //Muestra la confirmación del usuario 
-      Swal.fire({
+  formatoRequisicion() {
+    // Muestra la confirmación del usuario
+    Swal.fire({
       title: "¿Estas seguro de terminar la lista?",
       text: "Una vez terminada no podrá agregar nuevos artículos ",
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#3085d6",
       cancelButtonColor: "#d33",
-      cancelButtonText:'Cancelar',
+      cancelButtonText: 'Cancelar',
       confirmButtonText: "Si, terminar"
     }).then((result) => {
-    
       if (result.isConfirmed) {
+        // Obtiene el usuario en sesión guardado en el navegador
+        const usuarioSesion =
+          localStorage.getItem('nombre') ||
+          localStorage.getItem('usuario') ||
+          localStorage.getItem('nombreUsuario') ||
+          localStorage.getItem('user') ||
+          'ADMINISTRADOR';
 
-        if(this.requisicion.plantel>31){
+        const queryUsuario = `?usuario=${encodeURIComponent(usuarioSesion)}`;
 
-            //Configuración de instrucciones para recibir un archivo Blob o apdf
-              const httpOptions = {
-        
-            headers: new HttpHeaders({
-              'Content-Type':  'application/json',        
-            } ),responseType: 'blob' as 'arraybuffer'
-        
-          };        
-  
-         this.traer.http.get( this.API_URL+`/formatoRequisicionDG/${this.requisicion.plantel}/${this.requisicion.consecutivo}`,httpOptions)
-        .subscribe((res:any)=>{
-       
-          var file=new Blob([res],{type:'application/pdf'});
-          var fileURL=URL.createObjectURL(file); 
+        // Configuración de instrucciones para recibir un archivo Blob o PDF
+        const httpOptions = {
+          headers: new HttpHeaders({
+            'Content-Type': 'application/json',
+          }),
+          responseType: 'blob' as 'arraybuffer'
+        };
 
-
-            const link = document.createElement('a');
-            link.href = fileURL;
-            link.download = 'Formato_Requisición';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-
-          // console.log(fileURL);
-          // window.open(fileURL); 
-
-          setTimeout(function(){ location.reload(); }, 3000);
-        
-      });
-
-        }else{
-
-              const httpOptions = {
-        
-            headers: new HttpHeaders({
-              'Content-Type':  'application/json',        
-            } ),responseType: 'blob' as 'arraybuffer'
-        
-          };        
-  
-         this.traer.http.get( this.API_URL+`/formatoRequisicion/${this.requisicion.plantel}/${this.requisicion.consecutivo}`,httpOptions)
-        .subscribe((res:any)=>{
-       
-          var file=new Blob([res],{type:'application/pdf'});
-          var fileURL=URL.createObjectURL(file); 
-
+        if (this.requisicion.plantel > 31) {
+          this.traer.http.get(
+            this.API_URL + `/formatoRequisicionDG/${this.requisicion.plantel}/${this.requisicion.consecutivo}${queryUsuario}`,
+            httpOptions
+          ).subscribe((res: any) => {
+            var file = new Blob([res], { type: 'application/pdf' });
+            var fileURL = URL.createObjectURL(file);
 
             const link = document.createElement('a');
             link.href = fileURL;
@@ -352,38 +322,30 @@ export class GeneraRequisicionComponent implements OnInit {
             link.click();
             document.body.removeChild(link);
 
-          // console.log(fileURL);
-          // window.open(fileURL); 
+            setTimeout(function () { location.reload(); }, 3000);
+          });
+        } else {
+          this.traer.http.get(
+            this.API_URL + `/formatoRequisicion/${this.requisicion.plantel}/${this.requisicion.consecutivo}${queryUsuario}`,
+            httpOptions
+          ).subscribe((res: any) => {
+            var file = new Blob([res], { type: 'application/pdf' });
+            var fileURL = URL.createObjectURL(file);
 
-          setTimeout(function(){ location.reload(); }, 3000);
-        
-      });
+            const link = document.createElement('a');
+            link.href = fileURL;
+            link.download = 'Formato_Requisición';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
 
+            setTimeout(function () { location.reload(); }, 3000);
+          });
         }
-
-    
-
-      }else{
-
       }
-
-      });
-  
-    }
-
+    });
+  }
 }
-
-
-
-
-
-
-
-
-
-
-
-
 // import { Component, OnInit } from '@angular/core';
 // import { TraerDatosService } from 'src/app/services/traer-datos.service';
 // import { Requisiciones } from 'src/app/models/nuevoDocumento';
