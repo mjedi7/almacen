@@ -48,6 +48,8 @@ export class GeneraRequisicionComponent implements OnInit {
 
     mostrarBotonTransferir:boolean=false;
 
+    esPlantelFijo: boolean = false;
+
   constructor(private traer:TraerDatosService) { }
 
   ngOnInit(): void {
@@ -74,20 +76,24 @@ export class GeneraRequisicionComponent implements OnInit {
     this.productosfiltrados = [];
   }
 
-    traerPlanteles(){
+    traerPlanteles() {
+  const id_plantel = localStorage.getItem('centro_trabajo');
 
-      var id_plantel=localStorage.getItem('centro_trabajo');
+  this.traer.http.get(this.API_URL + `/traerPlantelRequisicion/${id_plantel}`)
+    .subscribe((res: any) => {
+      this.planteles = Array.isArray(res) ? res : [];
 
-      //Peticón GET al servidor enviando el ID del plantel guardado en el navegador
-      this.traer.http.get( this.API_URL+`/traerPlantelRequisicion/${id_plantel}`)
-      .subscribe((res:any)=>{
-      this.planteles=res;//Guarda la respuesta del servidor en la lista planteles
-      console.log(this.planteles);
-      
+      if (this.planteles.length > 0) {
+        const primerPlantel = this.planteles[0];
+        this.requisicion.plantel = Number(primerPlantel.id);
+        this.esPlantelFijo = this.planteles.length === 1;
+        this.plantelSeleccionado();
+      } else if (id_plantel) {
+        this.requisicion.plantel = Number(id_plantel);
+        this.esPlantelFijo = true;
+      }
     });
-
-  }
-
+}
   plantelSeleccionado(){
 
     console.log(this.requisicion.plantel)
