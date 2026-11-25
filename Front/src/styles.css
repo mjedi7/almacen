@@ -271,6 +271,12 @@ aside.left-sidebar:not(.mini-sidebar-active) .hide-menu {
         max-width: 150px;
     }
 
+    .saludo-usuario span.d-block {
+        display: block !important;
+        text-align: center !important;
+        width: 100% !important;
+    }
+
     /* Reduce el ancho del contenedor del logo en celular para que no empuje */
     .topbar .top-navbar .navbar-header {
         width: auto !important;
@@ -278,6 +284,7 @@ aside.left-sidebar:not(.mini-sidebar-active) .hide-menu {
     }
 }
 
+<<<<<<< HEAD
 /* ENCABEZADOS DE TARJETAS Y SUBTÍTULOS */
 
 .card > .card-header {
@@ -330,3 +337,5 @@ aside.left-sidebar:not(.mini-sidebar-active) .hide-menu {
 .container-fluid > h5 b {
     color: #FFFFFF !important;
 }
+=======
+>>>>>>> origin/main

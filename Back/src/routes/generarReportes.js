@@ -15,6 +15,7 @@ const { generarReporteEntradasPartida } = require('../controllers/reporteEntrada
 const { generarReporteEntradasProveedor } = require('../controllers/reporteEntradasProveedor.controller');
 const {descargarzip} = require('../controllers/descargarZip.controller');
 const {generarReporteResumenAlmacen} = require('../controllers/reporteResumenAlmacen.controller');
+const { generarReporteRequisicionPlantel } = require('../controllers/requisicionesPorPlantel.controller');
 
 // ==========================================
 // RUTAS DE REPORTES
@@ -46,5 +47,10 @@ router.post('/descargarzip', descargarzip);
 //Reporte de resumen almacén
 
 router.post('/reporte/resumen-almacen', generarReporteResumenAlmacen)
+
+
+//Reporte de requisicion Plantel 
+router.get('/formatoRequisicion/:id_centrotrabajo/:folio_solicitud', generarReporteRequisicionPlantel);
+router.get('/formatoRequisicionDG/:id_centrotrabajo/:folio_solicitud', generarReporteRequisicionPlantel);
 
 module.exports = router;

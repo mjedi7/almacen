@@ -366,6 +366,7 @@ const registrarStock = async (req, res) => {
         fecha_recepcion,   // Fecha de recepción inicial opcional
         observaciones,     // Observaciones de recepción
         unidad,
+        id_unidad_medida,
         descripcion,
         proveedor,
         telefono,
@@ -380,7 +381,7 @@ const registrarStock = async (req, res) => {
         id_almacen         // ID del almacén
     } = req.body;
 
-    var idPartida = partida || req.body.id_partidas;
+    var idPartida = partida || req.body.id_partidas || null;
     var cantidadInicial = parseFloat(cantidad_recibida) || 0;
     const folioInterno = folio ? String(folio).trim() : '';
     const folioFacturaOpcional = folio_factura ? String(folio_factura).trim() : null;
@@ -436,7 +437,12 @@ const registrarStock = async (req, res) => {
             'SELECT id, descripcion FROM cat_articulos WHERE id = $1',
             [producto]
         );
-        var nombreProducto = response1.rows[0]?.descripcion || descripcion;
+        var nombreProducto = response1.rows[0]?.descripcion || (descripcion ? String(descripcion).trim() : null);
+
+        // Normalizamos valores para almacen
+        const unidadLimpia = unidad && String(unidad).trim() !== '' ? String(unidad).trim() : null;
+        const idUnidadMedidaLimpia = id_unidad_medida !== undefined && id_unidad_medida !== '' ? id_unidad_medida : null;
+        const descripcionLimpia = descripcion && String(descripcion).trim() !== '' ? String(descripcion).trim() : nombreProducto;
 
         var existeEnAlmacen = await pool.query(
             'SELECT id FROM almacen WHERE id_costos = $1 AND id_centrotrabajo = $2',
@@ -446,12 +452,43 @@ const registrarStock = async (req, res) => {
         let idAlmacenDestino = id_almacen;
         if (existeEnAlmacen.rowCount === 0) {
             var insertAlmacen = await pool.query(
-                'INSERT INTO almacen(id_centrotrabajo, id_costos, existencias, fecha_adquisicion, esactivo, unidad, descripcion, id_partida, nombre_producto) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id;',
-                [centro_trabajo, ultimoID, 0, fechaAd, true, unidad, descripcion, idPartida, nombreProducto]
+                `INSERT INTO almacen(
+                    id_centrotrabajo, id_costos, existencias, fecha_adquisicion, esactivo,
+                    unidad, id_unidad_medida, descripcion, id_partida, nombre_producto
+                ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id;`,
+                [
+                    centro_trabajo,
+                    ultimoID,
+                    0,
+                    fechaAd,
+                    true,
+                    unidadLimpia,
+                    idUnidadMedidaLimpia,
+                    descripcionLimpia,
+                    idPartida,
+                    nombreProducto
+                ]
             );
             idAlmacenDestino = insertAlmacen.rows[0].id;
         } else {
             idAlmacenDestino = idAlmacenDestino || existeEnAlmacen.rows[0].id;
+            await pool.query(
+                `UPDATE almacen SET
+                    unidad = COALESCE(unidad, $1),
+                    id_unidad_medida = COALESCE(id_unidad_medida, $2),
+                    descripcion = COALESCE(descripcion, $3),
+                    id_partida = COALESCE(id_partida, $4),
+                    nombre_producto = COALESCE(nombre_producto, $5)
+                WHERE id = $6`,
+                [
+                    unidadLimpia,
+                    idUnidadMedidaLimpia,
+                    descripcionLimpia,
+                    idPartida,
+                    nombreProducto,
+                    idAlmacenDestino
+                ]
+            );
         }
 
         // Definimos el estatus exacto reconocido por el frontend: 'Entregada', 'Parcial' o 'Pendiente'
@@ -474,7 +511,6 @@ const registrarStock = async (req, res) => {
                 nombreUsuarioActual = uRes.rows[0]?.nombre || 'Marisela Alarcón Hernández';
             }
 
-            // Nota: Si quieres guardar también la remisión/comprobante opcional del paso 4 en referencia, puedes usar (req.body.referencia?.trim() || folioInterno)
             const referenciaRecepcion = req.body.referencia?.trim() || folioInterno;
 
             var resCabecera = await pool.query(
@@ -502,7 +538,7 @@ const registrarStock = async (req, res) => {
             id: idCompraCreada,
             folio_compra: folioInterno,
             folio_factura: folioFacturaOpcional,
-            prueba_archivo: "VERSION_ACTUALIZADA" // <-- Agrega esto
+            prueba_archivo: "VERSION_ACTUALIZADA"
         });
 
     } catch (error) {

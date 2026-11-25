@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Requisición de Materiales por Plantel</title>
+</head>
+
+<body class="report">
+
+  <!-- Banner superior institucional -->
+  {{#if bannerBase64}}
+  <div class="report-banner">
+    <img src="{{bannerBase64}}" alt="Banner Institucional">
+  </div>
+  {{/if}}
+
+  <!-- Encabezado institucional -->
+  <header class="report-heading">
+    <p class="report-heading__institution">
+      Colegio de Estudios Científicos y Tecnológicos del Estado de Veracruz
+    </p>
+    <h1 class="report-heading__institution" style="font-size: 10pt; margin-top: 4px;">
+      {{#if titulo}}{{titulo}}{{else}}REQUISICIÓN DE MATERIALES POR PLANTEL{{/if}}
+    </h1>
+  </header>
+
+  <!-- Ficha de datos de la requisición -->
+  <table class="table-meta-solicitud">
+    <thead>
+      <tr>
+        <th style="width: 55%; text-align: left;">PLANTEL / CENTRO DE TRABAJO</th>
+        <th style="width: 22%;">FOLIO REQUISICIÓN</th>
+        <th style="width: 23%;">FECHA</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="text-left font-bold">{{plantel}}</td>
+        <td class="font-bold">{{folio}}</td>
+        <td>{{fecha}}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Tabla de artículos solicitados -->
+  <table class="report-table">
+    <thead>
+      <tr>
+        <th style="width: 10%;">NO.</th>
+        <th style="width: 20%;">CANTIDAD SOLICITADA</th>
+        <th style="width: 70%; text-align: left;">DESCRIPCIÓN DEL ARTÍCULO</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#if articulos.length}}
+        {{#each articulos}}
+        <tr>
+          <td class="text-center">{{this.numero}}</td>
+          <td class="text-center font-bold">{{this.cantidad}}</td>
+          <td class="text-left">{{primeraMayuscula this.nom_articulo}}</td>
+        </tr>
+        {{/each}}
+      {{else}}
+        <tr>
+          <td colspan="3" class="empty-state">
+            No se encontraron artículos registrados para esta requisición.
+          </td>
+        </tr>
+      {{/if}}
+    </tbody>
+    {{#if articulos.length}}
+    <tfoot>
+      <tr>
+        <td class="text-right font-bold">TOTAL:</td>
+        <td class="text-center font-bold">{{totalArticulos}}</td>
+        <td class="text-left">({{totalPartidas}} artículos distintos solicitados)</td>
+      </tr>
+    </tfoot>
+    {{/if}}
+  </table>
+
+  <!-- Bloque de cierre empujado automáticamente al fondo por margin-top: auto -->
+  <div class="cierre-reporte">
+    <div class="bloque-firmas-ultima-hoja">
+
+      <!-- Marca de agua superior para el sello -->
+      <div style="text-align: center; color: #b5b5b5; font-size: 10pt; font-weight: bold; line-height: 1.25; margin-bottom: 52px;">
+        Sello del<br>solicitante
+      </div>
+
+      <!-- 3 columnas de firmas -->
+      <div class="grid-firmas" style="gap: 18px; margin-bottom: 24px;">
+        <div class="firma-col">
+          <div class="linea-firma" style="width: 95%;"></div>
+          <div style="font-size: 7.5pt; color: #000; margin-top: 3px;">
+            Nombre y Firma del Solicitante
+          </div>
+        </div>
+
+        <div class="firma-col">
+          <div class="linea-firma" style="width: 95%;"></div>
+          <div style="font-size: 7.5pt; color: #000; margin-top: 3px;">
+            Nombre y Firma de Coordinación Admva
+          </div>
+        </div>
+
+        <div class="firma-col">
+          <div class="linea-firma" style="width: 95%;"></div>
+          <div style="font-size: 7.5pt; color: #000; margin-top: 3px;">
+            Nombre y Firma de Dirección de Plantel
+          </div>
+        </div>
+      </div>
+
+      <!-- Condiciones de entrega -->
+      <div style="text-align: left; font-size: 7.5pt; font-weight: bold; line-height: 1.35; color: #000;">
+        Condiciones de entrega:<br>
+        * El material o consumible solicitado de lunes a miércoles, se entregará el viernes siguiente.<br>
+        * El material o consumible solicitado jueves o viernes, se entregará el martes siguiente.<br>
+        * La requisición debe contener nombre, firma y sello para contar con validez.
+      </div>
+
+    </div>
+  </div>
+
+</body>
+
+</html>
