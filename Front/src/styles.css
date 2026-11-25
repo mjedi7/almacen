@@ -277,3 +277,56 @@ aside.left-sidebar:not(.mini-sidebar-active) .hide-menu {
         padding-left: 8px !important;
     }
 }
+
+/* ENCABEZADOS DE TARJETAS Y SUBTÍTULOS */
+
+.card > .card-header {
+    background-color: #9C0031 !important;
+    color: #FFFFFF !important;
+    border: none !important;
+
+    border-radius: 20px !important;
+    background-clip: padding-box !important;
+
+    margin: 1px !important;
+    padding: 14px 20px !important;
+
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+}
+
+/* Títulos dentro de los encabezados */
+.card > .card-header .card-title {
+    color: #FFFFFF !important;
+    font-weight: 700;
+}
+
+/* Evitar que estilos heredados alteren las esquinas */
+.card > .card-header:first-child {
+    border-radius: 20px !important;
+}
+
+.card > .card-header:last-child {
+    border-radius: 20px !important;
+}
+
+/* SUBTÍTULOS INDEPENDIENTES DE LOS MÓDULOS */
+
+.container-fluid > .text-center > h3:not(.card-title),
+.container-fluid > h4:not(.card-title),
+.container-fluid > h5:not(.card-title) {
+    background-color: #9C0031;
+    color: #FFFFFF !important;
+    border-radius: 20px;
+    padding: 8px 16px;
+    margin: 15px auto;
+    box-shadow: 0 3px 5px rgba(0, 0, 0, 0.12);
+
+    font-size: 22px !important;
+}
+
+/* Texto interno */
+.container-fluid > .text-center > h3 b,
+.container-fluid > h4 b,
+.container-fluid > h5 b {
+    color: #FFFFFF !important;
+}
