@@ -355,6 +355,18 @@ const getAlumnos = async (req, res) => {
         return res.status(500).json({ error: "Error interno al registrar la compra." });
     }
 };*/
+
+const obtenerSiguienteFolioCompra = async (req, res) => {
+    try {
+        const result = await pool.query(
+            'SELECT COALESCE(MAX(folio_interno), 0) + 1 AS siguiente_folio FROM compras;'
+        );
+        return res.json({ siguiente_folio: Number(result.rows[0]?.siguiente_folio || 1) });
+    } catch (error) {
+        console.error('Error al obtener siguiente folio de compra:', error);
+        return res.status(500).json({ error: 'Error al consultar el siguiente folio interno.' });
+    }
+};
 // La funcion registrarStock es utilizada en el componente de generar-documento, donde se registra la compra
 const registrarStock = async (req, res) => {
     var {
@@ -374,7 +386,9 @@ const registrarStock = async (req, res) => {
         costo,
         iva,
         total,
-        folio,             // Folio Interno -> compras.folio_compra
+        folio,             // Folio de compra / referencia anterior -> compras.folio_compra
+        folio_interno,     // Folio interno consecutivo (opcional si lo asigna la secuencia)
+        folio_comprobacion,// Folio de comprobación (texto manual tipo "numero/mes")
         folio_factura,     // Folio de factura opcional -> compras.folio_factura
         centro_trabajo,
         subTotal,
@@ -383,20 +397,14 @@ const registrarStock = async (req, res) => {
 
     var idPartida = partida || req.body.id_partidas || null;
     var cantidadInicial = parseFloat(cantidad_recibida) || 0;
-    const folioInterno = folio ? String(folio).trim() : '';
+    const folioReferencia = folio ? String(folio).trim() : '';
+    const folioComprobacion = folio_comprobacion && String(folio_comprobacion).trim() !== ''
+        ? String(folio_comprobacion).trim()
+        : null;
     const folioFacturaOpcional = folio_factura ? String(folio_factura).trim() : null;
 
     try {
-        // Validación opcional para evitar folios internos duplicados en compras
-        const existeFolio = await pool.query(
-            'SELECT id FROM compras WHERE folio_compra = $1 AND esactivo = true LIMIT 1',
-            [folioInterno]
-        );
-        if (existeFolio.rowCount > 0) {
-            return res.status(400).json({ error: `El folio interno '${folioInterno}' ya se encuentra registrado en el sistema.` });
-        }
-
-        // 1. Manejamos la cabecera en compras_reportes (guardando folioFacturaOpcional, no el folio interno)
+        // 1. Manejamos la cabecera en compras_reportes
         const impuestoReal = (parseFloat(subTotal) * 0.16) || 0;
         let idCompraReporte;
 
@@ -494,12 +502,31 @@ const registrarStock = async (req, res) => {
         // Definimos el estatus exacto reconocido por el frontend: 'Entregada', 'Parcial' o 'Pendiente'
         const estatusCompra = cantidadInicial >= cantidad ? 'Entregada' : (cantidadInicial > 0 ? 'Parcial' : 'Pendiente');
 
-        // 3. Insertamos en compras guardando folio_compra (Folio Interno) y folio_factura (Folio factura opcional)
+        // 3. Insertamos en compras dejando que folio_interno tome el siguiente valor de su secuencia
         var responseCompra = await pool.query(
-            'INSERT INTO compras(id_costo, total_articulos, cantidad_recibida, estatus, fecha_compra, folio_compra, folio_factura, esactivo, id_partidas, id_compra_reporte, id_almacen) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id;',
-            [ultimoID, cantidad, cantidadInicial, estatusCompra, fechaAd, folioInterno, folioFacturaOpcional, true, idPartida, idCompraReporte, idAlmacenDestino]
+            `INSERT INTO compras(
+                id_costo, total_articulos, cantidad_recibida, estatus, fecha_compra,
+                folio_compra, folio_comprobacion, folio_factura, esactivo,
+                id_partidas, id_compra_reporte, id_almacen
+            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+            RETURNING id, folio_interno;`,
+            [
+                ultimoID,
+                cantidad,
+                cantidadInicial,
+                estatusCompra,
+                fechaAd,
+                folioReferencia,
+                folioComprobacion,
+                folioFacturaOpcional,
+                true,
+                idPartida,
+                idCompraReporte,
+                idAlmacenDestino
+            ]
         );
         var idCompraCreada = responseCompra.rows[0].id;
+        var folioInternoGenerado = responseCompra.rows[0].folio_interno;
 
         // 4. SI HAY CANTIDAD RECIBIDA INICIALMENTE, REGISTRAMOS EL DETALLE DE RECEPCIÓN Y ACTUALIZAMOS STOCK
         if (cantidadInicial > 0) {
@@ -511,13 +538,13 @@ const registrarStock = async (req, res) => {
                 nombreUsuarioActual = uRes.rows[0]?.nombre || 'Marisela Alarcón Hernández';
             }
 
-            const referenciaRecepcion = req.body.referencia?.trim() || folioInterno;
+            const referenciaRecepcion = req.body.referencia?.trim() || String(folioInternoGenerado);
 
             var resCabecera = await pool.query(
                 `INSERT INTO recepciones_compra (
                     fecha_recepcion, registrado_en, id_usuario, usuario_nombre, referencia, observaciones, solicitud_original, clave_operacion
                 ) VALUES (CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, $1, $2, $3, $4, $5, gen_random_uuid()) RETURNING id`,
-                [idUsuarioActual, nombreUsuarioActual, referenciaRecepcion, observaciones || 'Recepción inicial de compra', folioInterno]
+                [idUsuarioActual, nombreUsuarioActual, referenciaRecepcion, observaciones || 'Recepción inicial de compra', String(folioInternoGenerado)]
             );
             var idRecepcion = resCabecera.rows[0].id;
 
@@ -532,11 +559,20 @@ const registrarStock = async (req, res) => {
             );
         }
 
+        // Calculamos el siguiente consecutivo disponible para el frontend
+        const folioRes = await pool.query(
+            'SELECT COALESCE(MAX(folio_interno), 0) + 1 AS siguiente_folio FROM compras;'
+        );
+        const siguienteFolio = Number(folioRes.rows[0]?.siguiente_folio || (Number(folioInternoGenerado) + 1));
+
         return res.json({
             mensaje: "Save",
             id_compra: idCompraCreada,
             id: idCompraCreada,
-            folio_compra: folioInterno,
+            folio_interno: folioInternoGenerado,
+            siguiente_folio: siguienteFolio,
+            folio_comprobacion: folioComprobacion,
+            folio_compra: folioReferencia,
             folio_factura: folioFacturaOpcional,
             prueba_archivo: "VERSION_ACTUALIZADA"
         });
@@ -545,13 +581,12 @@ const registrarStock = async (req, res) => {
         console.error("Error en registrarStock:", error);
 
         if (error.code === '23505') {
-            return res.status(400).json({ error: `El folio '${folioInterno}' ya se encuentra registrado en el sistema.` });
+            return res.status(400).json({ error: `Ya existe un registro duplicado al guardar la compra.` });
         }
 
         return res.status(500).json({ error: "Error interno al registrar la compra." });
     }
 };
-
 const recibirEntregaParcial = async (req, res) => {
     const client = await pool.connect();
 
@@ -1513,6 +1548,6 @@ module.exports = {
     getDetalleCompraPorFolio,
     registrarRecepcionBatch,
     getComprasPorFolio,
-    getHistorialItem
-
+    getHistorialItem,
+    obtenerSiguienteFolioCompra
 }

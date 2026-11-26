@@ -15,25 +15,35 @@
           <h4 class="mb-2" style="color: #003366;">1. Datos de la compra</h4>
 
           <div class="row">
-            <div class="col-12 col-md-5 mb-2">
+            <div class="col-12 col-md-4 mb-2">
               <label class="font-weight-bold fw-semibold mb-1" for="folioInterno" style="color: #660000;">Folio Interno</label>
-              <input [(ngModel)]="stock.folio" type="text" class="form-control" name="Folio" id="folioInterno"
-                placeholder="Capture el folio interno" required #Folio="ngModel">
-              <small class="form-text text-muted">Identifica la compra y sus entregas posteriores.</small>
+              <input [(ngModel)]="stock.folio_interno" type="number" class="form-control" name="Folio" id="folioInterno"
+                placeholder="Consecutivo automático" readonly required #Folio="ngModel">
+              <small class="form-text text-muted">Consecutivo asignado automáticamente (último folio + 1).</small>
               <small *ngIf="Folio.invalid && Folio.touched" class="form-text text-danger">Capture el folio interno.</small>
               <div class="alert alert-danger" *ngIf="error" role="alert">
                 {{ error }}
               </div>
             </div>
 
-            <div class="col-12 col-md-3 mb-2">
+            <div class="col-12 col-md-4 mb-2">
+              <label class="font-weight-bold fw-semibold mb-1" for="folioComprobacion">Folio de comprobación</label>
+              <input id="folioComprobacion" name="folioComprobacion" type="text" class="form-control"
+                placeholder="Ej. 12/11 (número/mes)" [(ngModel)]="stock.folio_comprobacion">
+              <small class="form-text text-muted">Formato manual: número/mes.</small>
+            </div>
+
+            <div class="col-12 col-md-4 mb-2">
               <label class="font-weight-bold fw-semibold mb-1" for="fechaCompra">Fecha de compra</label>
               <input [(ngModel)]="stock.fechaAd" type="date" class="form-control" name="FechaAdqui" id="fechaCompra"
                 placeholder="" required #FechaAdqui="ngModel">
               <small *ngIf="FechaAdqui.invalid && FechaAdqui.touched"
                 class="form-text text-danger animated fadeIn">Campo obligatorio</small>
             </div>
-            <div class="col-12 col-md-4 mb-2">
+          </div>
+
+          <div class="row">
+            <div class="col-12 col-md-6 mb-2">
               <label class="font-weight-bold fw-semibold mb-1" for="facturaCompra">Folio de factura (opcional)</label>
               <input id="facturaCompra" name="folioFactura" class="form-control" maxlength="200"
                 [(ngModel)]="stock.folio_factura">

@@ -161,6 +161,7 @@ const generarReporteResumenAlmacen = async (req, res) => {
     let tSalidasActual = 0;
     let tSaldoFinalAnterior = 0;
     let tSaldoFinalActual = 0;
+    let tSaldoFinalTotal = 0;
 
     const partidasMapeadas = resultado.rows.map((row) => {
       const sInitAnt = Number(row.saldoInicialAnterior);
@@ -171,6 +172,7 @@ const generarReporteResumenAlmacen = async (req, res) => {
 
       const saldoFinalAnterior = Math.max(0, sInitAnt - salAnt);
       const saldoFinalActual = Math.max(0, sInitAct + entradas - salAct);
+      const saldoFinalTotal = saldoFinalAnterior + saldoFinalActual;
 
       tSaldoAnterior += sInitAnt;
       tSaldoActual += sInitAct;
@@ -179,6 +181,7 @@ const generarReporteResumenAlmacen = async (req, res) => {
       tSalidasActual += salAct;
       tSaldoFinalAnterior += saldoFinalAnterior;
       tSaldoFinalActual += saldoFinalActual;
+      tSaldoFinalTotal += saldoFinalTotal;
 
       return {
         partida: row.partida,
@@ -189,13 +192,12 @@ const generarReporteResumenAlmacen = async (req, res) => {
         salidasAnterior: formatearMoneda(salAnt),
         salidasActual: formatearMoneda(salAct),
         saldoFinalAnterior: formatearMoneda(saldoFinalAnterior),
-        saldoFinalActual: formatearMoneda(saldoFinalActual)
+        saldoFinalActual: formatearMoneda(saldoFinalActual),
+        saldoFinalTotal: formatearMoneda(saldoFinalTotal)
       };
     });
 
     const saldoAlmacenInicial = tSaldoAnterior + tSaldoActual;
-    const saldoAlmacenFinalAnterior = tSaldoAnterior - tSalidasAnterior;
-    const saldoAlmacenFinalActual = tSaldoActual + tEntradas - tSalidasActual;
 
     const etiquetaPeriodo = nombreMes
       ? `MES DE ${nombreMes} (${anioAnterior} Y ${anioActual}) — DEL ${formatearFecha(fechaIni)} AL ${formatearFecha(fechaFin)}`
@@ -219,15 +221,17 @@ const generarReporteResumenAlmacen = async (req, res) => {
         salidasAnterior: formatearMoneda(tSalidasAnterior),
         salidasActual: formatearMoneda(tSalidasActual),
         saldoFinalAnterior: formatearMoneda(tSaldoFinalAnterior),
-        saldoFinalActual: formatearMoneda(tSaldoFinalActual)
+        saldoFinalActual: formatearMoneda(tSaldoFinalActual),
+        saldoFinalTotal: formatearMoneda(tSaldoFinalTotal)
       },
       saldoAlmacen: {
         inicial: formatearMoneda(saldoAlmacenInicial),
         entradas: formatearMoneda(tEntradas),
         salidasAnterior: formatearMoneda(tSalidasAnterior),
         salidasActual: formatearMoneda(tSalidasActual),
-        finalAnterior: formatearMoneda(saldoAlmacenFinalAnterior),
-        finalActual: formatearMoneda(saldoAlmacenFinalActual)
+        finalAnterior: formatearMoneda(tSaldoFinalAnterior),
+        finalActual: formatearMoneda(tSaldoFinalActual),
+        finalTotal: formatearMoneda(tSaldoFinalTotal)
       }
     };
 
