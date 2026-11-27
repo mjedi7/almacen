@@ -15,6 +15,8 @@ export interface almacen {
   cantidad_recibida?: any;
   fecha_recepcion?: string;
   folio_factura?: string;
+  folio_comprobacion?: string;
+  folio_interno?: number | null;
   referencia?: string;
   observaciones?: string;
   id_unidad_medida?: any;
@@ -30,6 +32,7 @@ export interface almacen {
   folio?: string;
   centro_trabajo?: string | null;
 }
+
 
 @Component({
   selector: 'app-generar-documento',
@@ -66,6 +69,8 @@ export class GenerarDocumentoComponent implements OnInit {
   multipleEnvio: any = [];
   multipleEnviodirecciones: any = [];
 
+  mostrarListaProductos: boolean = false;
+
   stock: almacen = {
     partida: null,
     producto: null,
@@ -74,6 +79,8 @@ export class GenerarDocumentoComponent implements OnInit {
     cantidad_recibida: 0,
     fecha_recepcion: '',
     folio_factura: '',
+    folio_comprobacion: '',
+    folio_interno: null,
     referencia: '',
     observaciones: '',
     id_unidad_medida: null,
@@ -127,9 +134,25 @@ export class GenerarDocumentoComponent implements OnInit {
     this.fecha_registrox = this.day + "-" + this.month + "-" + anio;
     console.log(this.fecha_registrox);
 
+    this.obtenerSiguienteFolioInterno();
     this.traerPartidas();
     this.traerProveedores();
     this.traerUnidadesMedida();
+  }
+
+  obtenerSiguienteFolioInterno() {
+    this.traer.http.get<any>(this.API_URL + '/siguienteFolioCompra', {
+      headers: { Authorization: localStorage.getItem('token') || '' }
+    }).subscribe({
+      next: (res) => {
+        const siguiente = Number(res?.siguiente_folio ?? res?.folio_interno ?? 1);
+        this.stock.folio_interno = Number.isFinite(siguiente) && siguiente > 0 ? siguiente : 1;
+        this.stock.folio = String(this.stock.folio_interno);
+      },
+      error: (err) => {
+        console.error('Error al obtener siguiente folio interno:', err);
+      }
+    });
   }
 
   traerUnidadesMedida() {
@@ -174,6 +197,7 @@ export class GenerarDocumentoComponent implements OnInit {
 
       this.envioPendiente = { 
         ...this.stock, 
+        folio_comprobacion: (this.stock.folio_comprobacion || '').trim() || null,
         clave_operacion: this.clave,
         usuario_nombre: nombreUsuario,
         id_usuario: idUsuario
@@ -185,7 +209,8 @@ export class GenerarDocumentoComponent implements OnInit {
       { headers: { Authorization: localStorage.getItem('token') || '' } }).subscribe({
         next: res => {
           this.guardando = false;
-          const numCompra = res?.id_compra ?? res?.id ?? res?.folio_compra ?? this.stock.folio ?? '';
+          const folioAsignado = res?.folio_interno ?? this.stock.folio_interno ?? '';
+          const numCompra = folioAsignado || res?.id_compra || res?.id || '';
           this.envioPendiente = null;
           this.clave = claveOperacion();
           this.stock.cantidad = null;
@@ -194,8 +219,18 @@ export class GenerarDocumentoComponent implements OnInit {
           this.productoBuscado = '';
           this.stock.total = null;
           this.stock.subTotal = null;
+          this.stock.folio_comprobacion = '';
           this.monedaFormateada = '$ 0.00'; this.monedaFormateada2 = '$ 0.00';
-          Swal.fire('Compra registrada', `Compra #${numCompra}. Solo lo recibido se sumó a existencias. Puede agregar otro artículo con el mismo folio o consultar sus entregas en Recargar Stock.`, 'success');
+
+          if (folioAsignado && !Number.isNaN(Number(folioAsignado))) {
+            const siguienteFolio = Number(folioAsignado) + 1;
+            this.stock.folio_interno = siguienteFolio;
+            this.stock.folio = String(siguienteFolio);
+          } else {
+            this.obtenerSiguienteFolioInterno();
+          }
+
+          Swal.fire('Compra registrada', `Compra #${numCompra}. Solo lo recibido se sumó a existencias.`, 'success');
         },
         error: err => {
           this.guardando = false;
@@ -249,18 +284,27 @@ export class GenerarDocumentoComponent implements OnInit {
       });
   }
 
-  filtrarProductos() {
-    const texto = this.productoBuscado.toLowerCase();
-    this.productosFiltrados = this.productos.filter(p =>
-      p.descripcion.toLowerCase().includes(texto)
-    );
+ abrirListaProductos() {
+  if (this.productos && this.productos.length > 0) {
+    this.filtrarProductos();
   }
+}
 
- seleccionarProducto(producto: any) {
+filtrarProductos() {
+  const texto = (this.productoBuscado || '').toLowerCase().trim();
+  this.productosFiltrados = (this.productos || []).filter(p =>
+    (p.descripcion || '').toLowerCase().includes(texto)
+  );
+  this.mostrarListaProductos = true;
+}
+
+seleccionarProducto(producto: any) {
   this.stock.producto = producto.id.toString();
   this.productoBuscado = producto.descripcion;
   if (!this.stock.descripcion) {
     this.stock.descripcion = producto.descripcion || '';
   }
+  this.productosFiltrados = [];
+  this.mostrarListaProductos = false;
 }
 }
