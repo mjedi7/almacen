@@ -33,6 +33,7 @@ export interface almacen {
   centro_trabajo?: string | null;
 }
 
+
 @Component({
   selector: 'app-generar-documento',
   templateUrl: './generar-documento.component.html',
@@ -67,6 +68,8 @@ export class GenerarDocumentoComponent implements OnInit {
   direccmultipleEnvio: any = [];
   multipleEnvio: any = [];
   multipleEnviodirecciones: any = [];
+
+  mostrarListaProductos: boolean = false;
 
   stock: almacen = {
     partida: null,
@@ -281,18 +284,27 @@ export class GenerarDocumentoComponent implements OnInit {
       });
   }
 
-  filtrarProductos() {
-    const texto = this.productoBuscado.toLowerCase();
-    this.productosFiltrados = this.productos.filter(p =>
-      p.descripcion.toLowerCase().includes(texto)
-    );
+ abrirListaProductos() {
+  if (this.productos && this.productos.length > 0) {
+    this.filtrarProductos();
   }
+}
 
-  seleccionarProducto(producto: any) {
-    this.stock.producto = producto.id.toString();
-    this.productoBuscado = producto.descripcion;
-    if (!this.stock.descripcion) {
-      this.stock.descripcion = producto.descripcion || '';
-    }
+filtrarProductos() {
+  const texto = (this.productoBuscado || '').toLowerCase().trim();
+  this.productosFiltrados = (this.productos || []).filter(p =>
+    (p.descripcion || '').toLowerCase().includes(texto)
+  );
+  this.mostrarListaProductos = true;
+}
+
+seleccionarProducto(producto: any) {
+  this.stock.producto = producto.id.toString();
+  this.productoBuscado = producto.descripcion;
+  if (!this.stock.descripcion) {
+    this.stock.descripcion = producto.descripcion || '';
   }
+  this.productosFiltrados = [];
+  this.mostrarListaProductos = false;
+}
 }
