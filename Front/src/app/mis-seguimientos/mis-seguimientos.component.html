@@ -81,7 +81,7 @@
     </div>
 	</div>
   
-	  <p>Folio Interno: <b>{{seleccionada.folio_compra}}</b> · Factura: {{seleccionada.folio_factura || 'Sin referencia'}}<br>
+	  <p>Folio Interno: <b>{{seleccionada.folio_interno}}</b> · Factura: {{seleccionada.folio_factura || 'Sin referencia'}}<br>
 		Fecha de compra: {{seleccionada.fecha_compra | date:'dd/MM/yyyy'}} · Comprado: {{seleccionada.total_articulos}}<br>
 		Registró: {{seleccionada.usuario_registro || 'No disponible en el registro histórico'}}
 		<span *ngIf="seleccionada.registrado_en"> · {{seleccionada.registrado_en | date:'dd/MM/yyyy HH:mm:ss'}}</span>

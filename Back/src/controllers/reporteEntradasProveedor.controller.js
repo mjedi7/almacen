@@ -64,11 +64,16 @@ const generarReporteEntradasProveedor = async (req, res) => {
         (COALESCE(m.num_articulos_solicitados, 0) * COALESCE(c.precio_unitario, 0)) AS importe,
         ((COALESCE(m.num_articulos_solicitados, 0) * COALESCE(c.precio_unitario, 0)) * 0.16) AS impuesto,
         ((COALESCE(m.num_articulos_solicitados, 0) * COALESCE(c.precio_unitario, 0)) * 1.16) AS total,
-        ca.id_partidas AS id_partida
+        ca.id_partidas AS id_partida,
+        partida.clave AS clave_partida,
+        ca.clave AS clave_articulo,
+        EXTRACT(YEAR FROM comp.fecha_compra)::int AS anio_compra
       FROM movimientosdg m
       LEFT JOIN costos c ON c.id = m.id_costos
+      LEFT JOIN compras comp ON comp.id_costo = c.id
       LEFT JOIN cat_proveedores cp ON cp.id = c.id_proveedor
       LEFT JOIN cat_articulos ca ON ca.id = COALESCE(m.id_articulo, c.id_articulo)
+      LEFT JOIN cat_partidas partida ON partida.id = ca.id_partidas
       WHERE m.fecha::date >= $1::date
         AND m.fecha::date <= $2::date
         AND c.id_proveedor = $3
@@ -83,11 +88,16 @@ const generarReporteEntradasProveedor = async (req, res) => {
         (COALESCE(m.num_articulos_solicitados, 0) * COALESCE(c.precio_unitario, 0)) AS importe,
         ((COALESCE(m.num_articulos_solicitados, 0) * COALESCE(c.precio_unitario, 0)) * 0.16) AS impuesto,
         ((COALESCE(m.num_articulos_solicitados, 0) * COALESCE(c.precio_unitario, 0)) * 1.16) AS total,
-        ca.id_partidas AS id_partida
+        ca.id_partidas AS id_partida,
+        partida.clave AS clave_partida,
+        ca.clave AS clave_articulo,
+        EXTRACT(YEAR FROM comp.fecha_compra)::int AS anio_compra
       FROM movimientosdg m
       LEFT JOIN costos c ON c.id = m.id_costos
+      LEFT JOIN compras comp ON comp.id_costo = c.id
       LEFT JOIN cat_proveedores cp ON cp.id = c.id_proveedor
       LEFT JOIN cat_articulos ca ON ca.id = COALESCE(m.id_articulo, c.id_articulo)
+      LEFT JOIN cat_partidas partida ON partida.id = ca.id_partidas
       WHERE m.fecha::date >= $1::date
         AND m.fecha::date <= $2::date
         AND c.id_proveedor = $3
@@ -130,19 +140,27 @@ const generarReporteEntradasProveedor = async (req, res) => {
       { importe: 0, impuesto: 0, total: 0 }
     );
 
-    const registros = resultadoCompras.rows.map((registro) => ({
-      folioFactura: registro.folio_factura || '',
-      proveedor: registro.razon_social,
-      articulo: registro.descripcion_articulo,
-      concepto: registro.descripcion_articulo,
-      descripcion: registro.descripcion_articulo,
-      fechaCompra: registro.fecha_compra
-        ? new Date(registro.fecha_compra).toLocaleDateString('es-MX', { timeZone: 'UTC' })
-        : '',
-      importe: formatearMoneda(registro.importe),
-      impuesto: formatearMoneda(registro.impuesto),
-      total: formatearMoneda(registro.total)
-    }));
+    const registros = resultadoCompras.rows.map((registro) => {
+      const anioCompra = registro.anio_compra
+        ? String(registro.anio_compra)
+        : (registro.fecha_compra ? String(new Date(registro.fecha_compra).getUTCFullYear()) : '');
+      const claveArticulo = registro.clave_partida && anioCompra && registro.clave_articulo
+        ? `${registro.clave_partida}-${anioCompra}-${registro.clave_articulo}`
+        : '';
+      return {
+        claveArticulo,
+        proveedor: registro.razon_social,
+        articulo: registro.descripcion_articulo,
+        concepto: registro.descripcion_articulo,
+        descripcion: registro.descripcion_articulo,
+        fechaCompra: registro.fecha_compra
+          ? new Date(registro.fecha_compra).toLocaleDateString('es-MX', { timeZone: 'UTC' })
+          : '',
+        importe: formatearMoneda(registro.importe),
+        impuesto: formatearMoneda(registro.impuesto),
+        total: formatearMoneda(registro.total)
+      };
+    });
 
     const datosPlantilla = {
       usuario: usuario || 'USUARIO NO IDENTIFICADO',

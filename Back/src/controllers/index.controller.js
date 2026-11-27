@@ -969,6 +969,10 @@ const registrarRecepcionBatch = async (req, res) => {
 };*/
 const getComprasPorFolio = async (req, res) => {
     const { folio } = req.query;
+    const folioInterno = Number(folio);
+    if (!folio || !Number.isInteger(folioInterno)) {
+        return res.json([]);
+    }
     try {
         const query = `
             SELECT 
@@ -981,7 +985,7 @@ const getComprasPorFolio = async (req, res) => {
                 c.estatus AS estado,
                 c.esactivo,
                 c.fecha_compra,
-                c.folio_compra,
+                c.folio_interno,
                 c.folio_factura,
                 COALESCE(cr.id_proveedor, cos.id_proveedor) AS id_proveedor,
                 p.razon_social AS proveedor,
@@ -993,10 +997,10 @@ const getComprasPorFolio = async (req, res) => {
             INNER JOIN costos cos ON c.id_costo = cos.id
             INNER JOIN cat_articulos art ON cos.id_articulo = art.id
             LEFT JOIN cat_proveedores p ON COALESCE(cr.id_proveedor, cos.id_proveedor) = p.id
-            WHERE c.folio_compra = $1 AND c.esactivo = true
+            WHERE c.folio_interno = $1 AND c.esactivo = true
             ORDER BY c.id ASC;
         `;
-        const response = await pool.query(query, [folio]);
+        const response = await pool.query(query, [folioInterno]);
         return res.json(response.rows);
     } catch (error) {
         console.error('Error en getComprasPorFolio:', error);
