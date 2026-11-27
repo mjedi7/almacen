@@ -48,23 +48,23 @@
   <table class="report-table">
     <thead>
       <tr>
-        <th style="width: 14%;">Folio</th>
-        <th style="width: 36%;">Proveedor</th>
-        <th style="width: 14%;">Fecha</th>
-        <th style="width: 12%; text-align: right;">Importe</th>
-        <th style="width: 12%; text-align: right;">Impuesto</th>
-        <th style="width: 12%; text-align: right;">Total</th>
+        <th style="width: 10%;">Folio</th>
+        <th style="width: 34%;">Proveedor</th>
+        <th style="width: 12%;">Fecha</th>
+        <th style="width: 14%; text-align: right;">Importe</th>
+        <th style="width: 15%;">Folio comprobación</th>
+        <th style="width: 15%; text-align: right;">Total</th>
       </tr>
     </thead>
     <tbody>
       {{#if hayRegistros}}
       {{#each registros}}
       <tr>
-        <td class="text-center">{{this.folioFactura}}</td>
+        <td class="text-center">{{this.folioInterno}}</td>
         <td class="text-left">{{this.proveedor}}</td>
-        <td class="text-center">{{this.fechaCompra}}</td>
+        <td class="text-center nowrap">{{this.fechaCompra}}</td>
         <td class="text-right nowrap">{{this.importe}}</td>
-        <td class="text-right nowrap">{{this.impuesto}}</td>
+        <td class="text-center">{{this.folioComprobacion}}</td>
         <td class="text-right nowrap font-bold">{{this.total}}</td>
       </tr>
       {{/each}}
@@ -89,10 +89,6 @@
             <tr>
               <td class="text-right font-bold">Subtotal:</td>
               <td class="text-right nowrap">{{totales.subtotal}}</td>
-            </tr>
-            <tr>
-              <td class="text-right font-bold">I.V.A.:</td>
-              <td class="text-right nowrap">{{totales.iva}}</td>
             </tr>
             <tr style="border-top: 1.5px solid #000;">
               <td class="text-right font-bold">Total:</td>

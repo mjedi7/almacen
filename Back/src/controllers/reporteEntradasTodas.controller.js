@@ -9,10 +9,23 @@ const pool = new Pool({
   port: Number(process.env.PORT_BD || 5432)
 });
 
-const formatearFecha = (fecha) => {
+const formatearFechaCorta = (fecha) => {
   if (!fecha) return '';
-  const [anio, mes, dia] = fecha.split('-');
-  return `${dia}-${mes}-${anio}`;
+
+  const str = String(fecha).trim();
+  const matchIso = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (matchIso) {
+    const [, anio, mes, dia] = matchIso;
+    return `${dia}/${mes}/${anio.slice(-2)}`;
+  }
+
+  const d = new Date(fecha);
+  if (Number.isNaN(d.getTime())) return '';
+
+  const dia = String(d.getUTCDate()).padStart(2, '0');
+  const mes = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const anio = String(d.getUTCFullYear()).slice(-2);
+  return `${dia}/${mes}/${anio}`;
 };
 
 const formatearMoneda = (valor) => {
@@ -58,24 +71,28 @@ const generarReporteEntradasTodas = async (req, res) => {
 
     const esCompra = req.body.modo === 'compras';
 
-    // Consultas limpias y sin duplicados usando tablas reales para ambos modos
     const consulta = esCompra ? `
       SELECT
-        m.folio_transferencia AS clave,
+        m.folio_transferencia::text AS folio_ref,
+        COALESCE(ca.clave, 'S/C') AS clave_partida,
         COALESCE(cp.razon_social, 'PROVEEDOR NO IDENTIFICADO') AS nom_articulo,
+        m.fecha AS fecha_movimiento,
         COALESCE(c.precio_unitario, 0) AS costo_unitario,
         COALESCE(m.existencia_final, m.existencia_inicial, m.num_articulos_solicitados, 0) AS existencia,
         (COALESCE(m.existencia_final, m.existencia_inicial, m.num_articulos_solicitados, 0) * COALESCE(c.precio_unitario, 0)) AS total
       FROM movimientosdg m
       LEFT JOIN costos c ON c.id = m.id_costos
       LEFT JOIN cat_proveedores cp ON cp.id = c.id_proveedor
+      LEFT JOIN cat_articulos ca ON ca.id = COALESCE(m.id_articulo, c.id_articulo)
       WHERE m.fecha::date >= $1::date
         AND m.fecha::date <= $2::date
-      ORDER BY m.folio_transferencia
+      ORDER BY m.fecha ASC, m.folio_transferencia::text ASC
     ` : `
       SELECT
-        COALESCE(ca.clave, 'S/C') AS clave,
+        m.folio_transferencia::text AS folio_ref,
+        COALESCE(ca.clave, 'S/C') AS clave_partida,
         COALESCE(m.nom_articulo, ca.descripcion, 'ARTICULO SIN DESCRIPCION') AS nom_articulo,
+        m.fecha AS fecha_movimiento,
         COALESCE(c.precio_unitario, 0) AS costo_unitario,
         COALESCE(m.existencia_final, m.existencia_inicial, m.num_articulos_solicitados, 0) AS existencia,
         (COALESCE(m.existencia_final, m.existencia_inicial, m.num_articulos_solicitados, 0) * COALESCE(c.precio_unitario, 0)) AS total
@@ -84,7 +101,7 @@ const generarReporteEntradasTodas = async (req, res) => {
       LEFT JOIN cat_articulos ca ON ca.id = COALESCE(m.id_articulo, c.id_articulo)
       WHERE m.fecha::date >= $1::date
         AND m.fecha::date <= $2::date
-      ORDER BY ca.clave
+      ORDER BY m.fecha ASC, ca.clave ASC
     `;
 
     const resultado = await pool.query(consulta, [
@@ -92,42 +109,120 @@ const generarReporteEntradasTodas = async (req, res) => {
       fechaFin
     ]);
 
+    const comprasRes = await pool.query(`
+      SELECT
+        folio_interno,
+        folio_compra::text AS folio_compra,
+        folio_comprobacion
+      FROM compras
+      WHERE folio_interno IS NOT NULL
+      ORDER BY folio_interno ASC, id ASC
+    `);
+
+    const foliosUsados = new Set();
+    const colaPorFolioCompra = new Map();
+    const colaGeneral = [];
+    let maxFolioConocido = 0;
+
+    for (const row of comprasRes.rows) {
+      const fInt = Number(row.folio_interno);
+      if (Number.isFinite(fInt) && fInt > maxFolioConocido) {
+        maxFolioConocido = fInt;
+      }
+      const item = {
+        folioInterno: String(row.folio_interno),
+        folioComprobacion: row.folio_comprobacion || ''
+      };
+      colaGeneral.push(item);
+      if (row.folio_compra) {
+        if (!colaPorFolioCompra.has(row.folio_compra)) {
+          colaPorFolioCompra.set(row.folio_compra, []);
+        }
+        colaPorFolioCompra.get(row.folio_compra).push(item);
+      }
+    }
+
+    let siguienteFolioLibre = maxFolioConocido + 1;
+
+    const asignarFolioUnico = (folioRef) => {
+      if (folioRef && colaPorFolioCompra.has(folioRef)) {
+        const lista = colaPorFolioCompra.get(folioRef);
+        while (lista.length > 0) {
+          const candidato = lista.shift();
+          if (!foliosUsados.has(candidato.folioInterno)) {
+            foliosUsados.add(candidato.folioInterno);
+            return candidato;
+          }
+        }
+      }
+
+      while (colaGeneral.length > 0) {
+        const candidato = colaGeneral.shift();
+        if (!foliosUsados.has(candidato.folioInterno)) {
+          foliosUsados.add(candidato.folioInterno);
+          return candidato;
+        }
+      }
+
+      while (foliosUsados.has(String(siguienteFolioLibre))) {
+        siguienteFolioLibre += 1;
+      }
+      const nuevoFolio = String(siguienteFolioLibre);
+      siguienteFolioLibre += 1;
+      foliosUsados.add(nuevoFolio);
+      return {
+        folioInterno: nuevoFolio,
+        folioComprobacion: ''
+      };
+    };
+
     const acumulados = resultado.rows.reduce(
       (totales, registro) => {
-        totales.importe += Number(registro.total || 0);
-        totales.total += Number(registro.total || 0);
+        const montoSinIva = Number(registro.total || 0);
+        totales.importe += montoSinIva;
+        totales.total += montoSinIva;
         return totales;
       },
-      { importe: 0, impuesto: 0, total: 0 }
+      { importe: 0, total: 0 }
     );
 
-    // Mapeo limpio y sin duplicados para la plantilla HTML
-    const registros = resultado.rows.map((registro) => ({
-      clave: registro.clave || '',
-      articulo: registro.nom_articulo || 'ARTICULO SIN DESCRIPCION',
-      costo: formatearMoneda(registro.costo_unitario || 0).replace('$', '').trim(),
-      existencia: registro.existencia || 0,
-      costoTotal: formatearMoneda(registro.total || 0).replace('$', '').trim()
-    }));
+    const registros = resultado.rows.map((registro) => {
+      const asignado = asignarFolioUnico(registro.folio_ref);
+      const montoSinIva = Number(registro.total || 0);
+      return {
+        folioInterno: asignado.folioInterno,
+        folioComprobacion: asignado.folioComprobacion,
+        clave: asignado.folioInterno,
+        clavePartida: registro.clave_partida || 'S/C',
+        articulo: registro.nom_articulo || 'ARTICULO SIN DESCRIPCION',
+        fecha: formatearFechaCorta(registro.fecha_movimiento),
+        costo: formatearMoneda(registro.costo_unitario || 0).replace('$', '').trim(),
+        existencia: registro.existencia || 0,
+        costoTotal: formatearMoneda(montoSinIva).replace('$', '').trim()
+      };
+    });
 
-    const fechaReporteFormateada = formatearFecha(fechaReporte);
+    const fechaReporteFormateada = formatearFechaCorta(fechaReporte);
 
     const datosPlantilla = {
       usuario: usuario || 'ADMINISTRADOR',
       nombreUsuario: usuario || 'ADMINISTRADOR',
       titulo: esCompra ? 'RESUMEN DE COMPRAS' : 'RESUMEN DE ENTRADAS',
+      subtitulo: 'Todas las partidas',
       documentos: 'Todos',
       proveedores: 'Todos',
-      fechaInicio: formatearFecha(fechaIni),
-      fechaFin: formatearFecha(fechaFin),
+      filtroPartidas: 'Todas',
+      filtroProductos: 'Todos',
+      filtroProveedores: 'Todos',
+      fechaInicio: formatearFechaCorta(fechaIni),
+      fechaFin: formatearFechaCorta(fechaFin),
       fechaReporte: fechaReporteFormateada,
-      fechaImpresion: fechaReporteFormateada, // Garantiza que coincida en el pie de página
+      fechaImpresion: fechaReporteFormateada,
       registros,
       hayRegistros: registros.length > 0,
       totalRegistros: registros.length,
       totales: {
         subtotal: formatearMoneda(acumulados.importe),
-        iva: formatearMoneda(acumulados.impuesto),
         total: formatearMoneda(acumulados.total)
       }
     };

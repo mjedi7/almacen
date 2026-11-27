@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <title>Existencias y Costos Actuales</title>
+  <title>{{titulo}}</title>
 </head>
 
 <body class="report">
@@ -21,10 +21,10 @@
       Colegio de Estudios Científicos y Tecnológicos del Estado de Veracruz
     </p>
     <h1 class="report-heading__title">
-      EXISTENCIAS Y COSTOS ACTUALES
+      {{#if titulo}}{{titulo}}{{else}}RESUMEN DE COMPRAS{{/if}}
     </h1>
     <p class="report-period">
-      Almacén General
+      {{#if subtitulo}}{{subtitulo}}{{else}}Todas las partidas{{/if}}
     </p>
   </header>
 
@@ -33,46 +33,50 @@
     <thead>
       <tr>
         <th style="width: 14%;">Partida</th>
-        <th style="width: 56%; text-align: left; padding-left: 6px;">Nombre Partida</th>
-        <th style="width: 15%;">Productos</th>
-        <th style="width: 15%;">Proveedores</th>
+        <th style="width: 44%; text-align: left; padding-left: 6px;">Nombre Partida</th>
+        <th style="width: 14%;">Período</th>
+        <th style="width: 14%;">Proveedores</th>
+        <th style="width: 14%;">Fecha reporte</th>
       </tr>
     </thead>
     <tbody>
       <tr>
-        <td class="text-center font-bold">{{#if partida.clave}}{{partida.clave}}{{else}}21101{{/if}}</td>
-        <td class="text-left" style="padding-left: 6px;">{{#if partida.descripcion}}{{partida.descripcion}}{{else}}Material y Útiles de Oficina{{/if}}</td>
-        <td class="text-center">{{#if filtroProductos}}{{filtroProductos}}{{else}}Todos{{/if}}</td>
+        <td class="text-center font-bold">{{#if filtroPartidas}}{{filtroPartidas}}{{else}}Todas{{/if}}</td>
+        <td class="text-left" style="padding-left: 6px;">Todas las partidas</td>
+        <td class="text-center nowrap">{{fechaInicio}} - {{fechaFin}}</td>
         <td class="text-center">{{#if filtroProveedores}}{{filtroProveedores}}{{else}}Todos{{/if}}</td>
+        <td class="text-center nowrap">{{fechaReporte}}</td>
       </tr>
     </tbody>
   </table>
 
-  <!-- Tabla principal de Existencias -->
+  <!-- Tabla principal -->
   <table class="report-table">
     <thead>
       <tr>
-        <th style="width: 18%;">Clave</th>
-        <th style="width: 44%; text-align: left; padding-left: 6px;">Artículo</th>
-        <th style="width: 12%; text-align: right; padding-right: 6px;">Costo</th>
-        <th style="width: 10%; text-align: center;">Existencia</th>
-        <th style="width: 16%; text-align: right; padding-right: 6px;">Costo total</th>
+        <th style="width: 10%;">Folio</th>
+        <th style="width: 34%; text-align: left; padding-left: 6px;">Artículo / Proveedor</th>
+        <th style="width: 12%;">Fecha</th>
+        <th style="width: 14%; text-align: right; padding-right: 6px;">Importe</th>
+        <th style="width: 15%;">Folio comprobación</th>
+        <th style="width: 15%; text-align: right; padding-right: 6px;">Total</th>
       </tr>
     </thead>
     <tbody>
       {{#if hayRegistros}}
         {{#each registros}}
         <tr>
-          <td class="text-center nowrap">{{this.clave}}</td>
+          <td class="text-center nowrap">{{this.folioInterno}}</td>
           <td class="text-left" style="padding-left: 6px;">{{this.articulo}}</td>
+          <td class="text-center nowrap">{{this.fecha}}</td>
           <td class="text-right nowrap" style="padding-right: 6px;">$ {{this.costo}}</td>
-          <td class="text-center font-bold">{{this.existencia}}</td>
+          <td class="text-center nowrap">{{this.folioComprobacion}}</td>
           <td class="text-right nowrap font-bold" style="padding-right: 6px;">$ {{this.costoTotal}}</td>
         </tr>
         {{/each}}
       {{else}}
         <tr>
-          <td colspan="5" class="empty-state">
+          <td colspan="6" class="empty-state">
             No se encontraron registros para los criterios seleccionados.
           </td>
         </tr>
@@ -80,7 +84,7 @@
     </tbody>
   </table>
 
-  <!-- Bloque de totales al cierre -->
+  <!-- Bloque de totales al cierre (sin IVA) -->
   <div class="bloque-totales">
     <div class="totales-flex">
       <div>
@@ -92,10 +96,6 @@
             <tr>
               <td class="text-right font-bold">Subtotal:</td>
               <td class="text-right nowrap">{{totales.subtotal}}</td>
-            </tr>
-            <tr>
-              <td class="text-right font-bold">I.V.A.:</td>
-              <td class="text-right nowrap">{{totales.iva}}</td>
             </tr>
             <tr style="border-top: 1.5px solid #000;">
               <td class="text-right font-bold">Total:</td>
