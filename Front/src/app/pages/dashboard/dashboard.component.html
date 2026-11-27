@@ -18,8 +18,8 @@
       </tr>
     </thead>
     <tbody style="font-size: 15px;">
-      <tr *ngFor="let existencia of existenciasBajas" 
-          [style.background-color]="existencia.colorFondo">          
+      <tr *ngFor="let existencia of existenciasBajas"
+          [style.--fila-color]="existencia.colorFondo">          
         <td>{{ existencia.partida }}</td>
         <td style="width: 450px; text-transform: lowercase;">
           {{ existencia.descripcion }}

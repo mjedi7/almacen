@@ -10,8 +10,10 @@
 }
 
 .thead-guinda th {
-  background-color: #750025 !important;
-  color: #fff !important;
+  background-color: #797A7C !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  border-color: #696A6C !important;
 }
 
 .acciones-form {
