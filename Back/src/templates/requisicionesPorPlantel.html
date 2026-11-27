@@ -21,7 +21,7 @@
       Colegio de Estudios Científicos y Tecnológicos del Estado de Veracruz
     </p>
     <h1 class="report-heading__institution" style="font-size: 10pt; margin-top: 4px;">
-      {{#if titulo}}{{titulo}}{{else}}REQUISICIÓN DE MATERIALES POR PLANTEL{{/if}}
+      {{#if titulo}}{{titulo}}{{else}}REQUISICIÓN DE MATERIALES {{/if}}
     </h1>
   </header>
 
@@ -74,7 +74,7 @@
       <tr>
         <td class="text-right font-bold">TOTAL:</td>
         <td class="text-center font-bold">{{totalArticulos}}</td>
-        <td class="text-left">({{totalPartidas}} artículos distintos solicitados)</td>
+        <td class="text-left">({{totalPartidas}} artículos solicitados)</td>
       </tr>
     </tfoot>
     {{/if}}
