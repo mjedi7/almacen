@@ -226,13 +226,18 @@ const generarReporteEntradasPartida = async (req, res) => {
 
     const acumulados = resultado.rows.reduce(
       (totales, registro) => {
-        const importeSinIva = Number(registro.importe || 0);
-        totales.importe += importeSinIva;
-        totales.total += importeSinIva;
+        const subtotalSinIva = Number(registro.importe || registro.total || 0);
+        const ivaMonto = subtotalSinIva * 0.16;
+        const totalConIva = subtotalSinIva + ivaMonto;
+
+        totales.subtotal += subtotalSinIva;
+        totales.iva += ivaMonto;
+        totales.total += totalConIva;
         return totales;
       },
       {
-        importe: 0,
+        subtotal: 0,
+        iva: 0,
         total: 0
       }
     );
@@ -272,7 +277,8 @@ const generarReporteEntradasPartida = async (req, res) => {
       hayRegistros: registros.length > 0,
       totalRegistros: registros.length,
       totales: {
-        subtotal: formatearMoneda(acumulados.importe),
+        subtotal: formatearMoneda(acumulados.subtotal),
+        iva: formatearMoneda(acumulados.iva),
         total: formatearMoneda(acumulados.total)
       }
     };

@@ -177,14 +177,22 @@ const generarReporteEntradasTodas = async (req, res) => {
     };
 
     const acumulados = resultado.rows.reduce(
-      (totales, registro) => {
-        const montoSinIva = Number(registro.total || 0);
-        totales.importe += montoSinIva;
-        totales.total += montoSinIva;
-        return totales;
-      },
-      { importe: 0, total: 0 }
-    );
+  (totales, registro) => {
+    const subtotalSinIva = Number(registro.importe || registro.total || 0);
+    const ivaMonto = subtotalSinIva * 0.16;
+    const totalConIva = subtotalSinIva + ivaMonto;
+
+    totales.subtotal += subtotalSinIva;
+    totales.iva += ivaMonto;
+    totales.total += totalConIva;
+    return totales;
+  },
+  {
+    subtotal: 0,
+    iva: 0,
+    total: 0
+  }
+);
 
     const registros = resultado.rows.map((registro) => {
       const asignado = asignarFolioUnico(registro.folio_ref);
@@ -222,7 +230,8 @@ const generarReporteEntradasTodas = async (req, res) => {
       hayRegistros: registros.length > 0,
       totalRegistros: registros.length,
       totales: {
-        subtotal: formatearMoneda(acumulados.importe),
+        subtotal: formatearMoneda(acumulados.subtotal),
+        iva: formatearMoneda(acumulados.iva),
         total: formatearMoneda(acumulados.total)
       }
     };
