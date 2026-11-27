@@ -17,7 +17,7 @@
 		  <label for="folioCompra">Folio Interno</label>
 		  <div class="input-group">
 			<input id="folioCompra" name="folio" class="form-control" [(ngModel)]="folio" required maxlength="200" [disabled]="bloqueado">
-			<button class="btn btn-primary" type="submit" [disabled]="bloqueado">{{consultando ? 'Buscando…' : 'Buscar compra'}}</button>
+			<button class="btn btn-primary btn-sicai-accion" type="submit" [disabled]="bloqueado">{{consultando ? 'Buscando…' : 'Buscar compra'}}</button>
 		  </div>
 		</form>
 	  </div>
@@ -63,7 +63,7 @@
       <textarea id="observaciones" name="observaciones" class="form-control mb-3" [(ngModel)]="observaciones" maxlength="2000"></textarea>
     </fieldset>
 	<div class="text-center">
-    <button class="btn btn-primary" type="submit" [disabled]="ocupado || consultando">{{ocupado ? 'Guardando…' : 'Guardar recepción'}}</button>
+    <button class="btn btn-primary btn-sicai-accion" type="submit" [disabled]="ocupado || consultando">{{ocupado ? 'Guardando…' : 'Guardar recepción'}}</button>
     </div>
     
   </form>
