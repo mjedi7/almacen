@@ -1,0 +1,82 @@
+<div class="container-fluid pt-2 pb-3 px-2">
+  <div class="text-center mb-3">
+    <h3 class="mt-0 mb-1"><b>Dar de alta usuario</b></h3>
+    <p class="text-muted mb-0">Registra un nuevo usuario en el sistema.</p>
+    <hr>
+  </div>
+
+  <form (ngSubmit)="guardarUsuario(usuarioForm)" #usuarioForm="ngForm" novalidate>
+    <fieldset [disabled]="guardando" style="border: 0; padding: 0; margin: 0;">
+      <div class="card mb-3">
+        <div class="card-body p-3">
+          <div class="row">
+            <div class="col-12 col-md-6 mb-3">
+              <label class="font-weight-bold fw-semibold mb-1" for="nombre">Nombre completo</label>
+              <input id="nombre" name="nombre" type="text" class="form-control"
+                [(ngModel)]="formData.nombre" required #nombre="ngModel" placeholder="Ej. Juan Pérez">
+              <small *ngIf="nombre.invalid && nombre.touched" class="text-danger">Campo obligatorio</small>
+            </div>
+
+            <div class="col-12 col-md-6 mb-3">
+              <label class="font-weight-bold fw-semibold mb-1" for="usuario">Usuario</label>
+              <input id="usuario" name="usuario" type="text" class="form-control"
+                [(ngModel)]="formData.usuario" required #usuario="ngModel" placeholder="Ej. jperez">
+              <small *ngIf="usuario.invalid && usuario.touched" class="text-danger">Campo obligatorio</small>
+            </div>
+
+            <div class="col-12 col-md-4 mb-3">
+              <label class="font-weight-bold fw-semibold mb-1" for="numempleado">Número de empleado</label>
+              <input id="numempleado" name="numempleado" type="text" class="form-control"
+                [(ngModel)]="formData.numempleado" required #numempleado="ngModel" placeholder="Ej. 1042">
+              <small *ngIf="numempleado.invalid && numempleado.touched" class="text-danger">Campo obligatorio</small>
+            </div>
+
+            <div class="col-12 col-md-4 mb-3">
+              <label class="font-weight-bold fw-semibold mb-1" for="password">Contraseña</label>
+              <input id="password" name="password" type="password" class="form-control"
+                [(ngModel)]="formData.password" required minlength="6" #password="ngModel" placeholder="••••••••">
+              <small *ngIf="password.invalid && password.touched" class="text-danger">
+                Mínimo 6 caracteres
+              </small>
+            </div>
+
+            <div class="col-12 col-md-4 mb-3">
+              <label class="font-weight-bold fw-semibold mb-1" for="clave_area">Clave de área</label>
+              <input id="clave_area" name="clave_area" type="text" class="form-control"
+                [(ngModel)]="formData.clave_area" required #claveArea="ngModel" placeholder="Ej. ADM-01">
+              <small *ngIf="claveArea.invalid && claveArea.touched" class="text-danger">Campo obligatorio</small>
+            </div>
+
+            <div class="col-12 col-md-4 mb-3">
+              <label class="font-weight-bold fw-semibold mb-1" for="id_tipo_usuario">ID Tipo de usuario</label>
+              <input id="id_tipo_usuario" name="id_tipo_usuario" type="number" class="form-control"
+                [(ngModel)]="formData.id_tipo_usuario" required #idTipoUsuario="ngModel" placeholder="Ej. 1">
+              <small *ngIf="idTipoUsuario.invalid && idTipoUsuario.touched" class="text-danger">Campo obligatorio</small>
+            </div>
+
+            <div class="col-12 col-md-4 mb-3">
+              <label class="font-weight-bold fw-semibold mb-1" for="id_departamento">ID Departamento</label>
+              <input id="id_departamento" name="id_departamento" type="number" class="form-control"
+                [(ngModel)]="formData.id_departamento" required #idDepartamento="ngModel" placeholder="Ej. 2">
+              <small *ngIf="idDepartamento.invalid && idDepartamento.touched" class="text-danger">Campo obligatorio</small>
+            </div>
+
+            <div class="col-12 col-md-4 mb-3 d-flex align-items-end">
+              <div class="form-check mb-2">
+                <input id="esactivo" name="esactivo" type="checkbox" class="form-check-input"
+                  [(ngModel)]="formData.esactivo">
+                <label class="form-check-label font-weight-bold" for="esactivo">Usuario activo</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-center">
+        <button type="submit" class="btn btn-primary px-4 py-2" [disabled]="guardando">
+          {{ guardando ? 'Guardando…' : 'Guardar usuario' }}
+        </button>
+      </div>
+    </fieldset>
+  </form>
+</div>
