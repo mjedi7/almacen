@@ -70,6 +70,9 @@ export class GenerarDocumentoComponent implements OnInit {
   multipleEnviodirecciones: any = [];
 
   mostrarListaProductos: boolean = false;
+  listarMeses: string [] = ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO', 'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE']; 
+  numeroComprobacion: string = '';
+  mesComprobacion: string = '';
 
   stock: almacen = {
     partida: null,
@@ -320,5 +323,19 @@ seleccionarProducto(producto: any) {
   }
   this.productosFiltrados = [];
   this.mostrarListaProductos = false;
+}
+
+actualizarFolioComprobacion() {
+  const mes = (this.mesComprobacion || '').trim();
+  const actual = (this.stock.folio_comprobacion || '').trim();
+
+  if (!mes) return;
+
+  // Extrae solo lo que esté antes de la primera "/" (el número del folio)
+  const parteNumero = actual.includes('/')
+    ? actual.split('/')[0].trim()
+    : actual.replace(new RegExp(`\\/?${mes}$`, 'i'), '').trim();
+
+  this.stock.folio_comprobacion = parteNumero ? `${parteNumero}/${mes}` : `/${mes}`;
 }
 }
