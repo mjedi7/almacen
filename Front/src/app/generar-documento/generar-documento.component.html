@@ -29,7 +29,7 @@
             <div class="col-12 col-md-4 mb-2">
               <label class="font-weight-bold fw-semibold mb-1" for="folioComprobacion">Folio de comprobación</label>
               <input id="folioComprobacion" name="folioComprobacion" type="text" class="form-control"
-                placeholder="Ej. 12/11 (número/mes)" [(ngModel)]="stock.folio_comprobacion">
+                placeholder="Ej. 12/DICIEMBRE (número/mes)" [(ngModel)]="stock.folio_comprobacion">
               <small class="form-text text-muted">Formato manual: número/mes.</small>
             </div>
 
@@ -72,29 +72,31 @@
               
               <div class="col-12 col-lg-8 mb-2">
                 <div style="position: relative;">
-                  <label class="font-weight-bold fw-semibold mb-1" for="inputProducto">Producto</label>
-                  <input type="text" class="form-control" id="inputProducto" name="Producto" autocomplete="off"
-                    [(ngModel)]="productoBuscado" (input)="filtrarProductos()" [ngModelOptions]="{standalone: true}"
-                    placeholder="Escribe el nombre del artículo" required ngModel #Producto="ngModel" />
-                  <small *ngIf="Producto.invalid && Producto.touched" class="form-text text-danger animated fadeIn">Campo obligatorio</small>
-                  <ul *ngIf="productosFiltrados.length > 0" class="list-group mt-1" style="
-                        position: absolute;
-                        z-index: 1000;
-                        left: 0; right: 0; margin: 0;
-                        max-height: 280px;
-                        overflow-y: auto;
-                        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-                        background-color: white;
-                        border: 1px solid #ccc;
-                  ">
-                    <li class="list-group-item list-group-item-action" role="button" tabindex="0"
-                      *ngFor="let producto of productosFiltrados" (click)="seleccionarProducto(producto)"
-                      (keydown.enter)="seleccionarProducto(producto)"
-                      (keydown.space)="$event.preventDefault(); seleccionarProducto(producto)">
-                      {{ producto.descripcion }}
-                    </li>
-                  </ul>
-                </div>
+  <label class="font-weight-bold fw-semibold mb-1" for="inputProducto">Producto</label>
+  <input type="text" class="form-control" id="inputProducto" name="Producto" autocomplete="off"
+    [(ngModel)]="productoBuscado" (focus)="abrirListaProductos()" (input)="filtrarProductos()"
+    [ngModelOptions]="{standalone: true}"
+    placeholder="Escribe el nombre del artículo" required ngModel #Producto="ngModel" />
+  <small *ngIf="Producto.invalid && Producto.touched" class="form-text text-danger animated fadeIn">Campo obligatorio</small>
+  <ul *ngIf="mostrarListaProductos && productosFiltrados.length > 0" class="list-group mt-1" style="
+        position: absolute;
+        z-index: 1000;
+        left: 0; right: 0; margin: 0;
+        max-height: 280px;
+        overflow-y: auto;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        background-color: white;
+        border: 1px solid #ccc;
+  ">
+    <li class="list-group-item list-group-item-action" role="button" tabindex="0"
+      *ngFor="let producto of productosFiltrados"
+      (mousedown)="$event.preventDefault(); seleccionarProducto(producto)"
+      (keydown.enter)="seleccionarProducto(producto)"
+      (keydown.space)="$event.preventDefault(); seleccionarProducto(producto)">
+      {{ producto.descripcion }}
+    </li>
+  </ul>
+</div>
               </div>
             </div>
             <div class="row">
@@ -246,7 +248,7 @@
     </fieldset>
 
     <div class="d-flex border-top pt-2 pb-1" style="justify-content: center">
-      <button type="submit" class="btn btn-primary btn-sicai-accion px-4 py-2" [disabled]="guardando || !f.valid">
+      <button type="submit" class="btn btn-primary px-4 py-2" [disabled]="guardando || !f.valid">
         <span class="mdi mdi-content-save" aria-hidden="true"></span>
         {{guardando ? 'Guardando…' : 'Guardar compra'}}
       </button>
