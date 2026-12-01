@@ -50,20 +50,18 @@
             </div>
 
             <div class="col-12 col-md-4 mb-2">
-              <label class="font-weight-bold fw-semibold mb-1" for="fechaCompra">Fecha de compra</label>
-              <input [(ngModel)]="stock.fechaAd" type="date" class="form-control" name="FechaAdqui" id="fechaCompra"
-                placeholder="" required #FechaAdqui="ngModel">
-              <small *ngIf="FechaAdqui.invalid && FechaAdqui.touched"
-                class="form-text text-danger animated fadeIn">Campo obligatorio</small>
+            <label class="font-weight-bold fw-semibold mb-1" for="fechaCompra">Fecha de compra</label>
+            <input [(ngModel)]="stock.fechaAd" type="date" class="form-control" name="FechaAdqui" id="fechaCompra"
+            placeholder="" required #FechaAdqui="ngModel">
+            <small *ngIf="FechaAdqui.invalid && FechaAdqui.touched"
+            sclass="form-text text-danger animated fadeIn">Campo obligatorio</small>
             </div>
-          </div>
 
-          <div class="row">
-            <div class="col-12 col-md-6 mb-2">
-              <label class="font-weight-bold fw-semibold mb-1" for="facturaCompra">Folio de factura (opcional)</label>
-              <input id="facturaCompra" name="folioFactura" class="form-control" maxlength="200"
-                [(ngModel)]="stock.folio_factura">
-            </div>
+            <div class="col-12 col-md-4 mb-2">
+            <label class="font-weight-bold fw-semibold mb-1" for="facturaCompra">Folio de factura (opcional)</label>
+            <input id="facturaCompra" name="folioFactura" class="form-control" maxlength="200"
+            [(ngModel)]="stock.folio_factura">
+           </div>
           </div>
         </div>
       </section>
@@ -285,7 +283,7 @@
     </fieldset>
 
     <div class="d-flex border-top pt-2 pb-1" style="justify-content: center">
-      <button type="submit" class="btn btn-primary px-4 py-2" [disabled]="guardando || !f.valid">
+      <button type="submit" class="btn btn-primary btn-sicai-accion px-4 py-2" [disabled]="guardando || !f.valid">
         <span class="mdi mdi-content-save" aria-hidden="true"></span>
         {{guardando ? 'Guardando…' : 'Guardar compra'}}
       </button>
