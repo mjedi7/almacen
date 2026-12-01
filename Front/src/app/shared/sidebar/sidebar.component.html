@@ -25,7 +25,7 @@
                         <li *ngFor="let subMenuItem of item.submenu">
                             <a *ngIf="subMenuItem.mostrar" [routerLink]="subMenuItem.url"
                                 style="text-decoration: none; color: #E8F5E9; background-color: transparent; display: block; padding-left: 25px;">
-                                • {{ subMenuItem.titulo }}
+- {{ subMenuItem.titulo }}
                             </a>
                         </li>
                     </ul>
@@ -48,7 +48,7 @@
                         <li *ngFor="let subMenuItem of item3.submenu">
                             <a [routerLink]="subMenuItem.url"
                                 style="text-decoration: none; color: #E8F5E9; background-color: transparent; display: block; padding-left: 25px;">
-                                • {{ subMenuItem.titulo }}
+- {{ subMenuItem.titulo }}
                             </a>
                         </li>
                     </ul>
@@ -71,7 +71,7 @@
                         <li *ngFor="let subMenuItem of item4.submenu">
                             <a *ngIf="subMenuItem.mostrar" [routerLink]="subMenuItem.url"
                                 style="text-decoration: none; color: #E8F5E9; background-color: transparent; display: block; padding-left: 25px;">
-                                • {{ subMenuItem.titulo }}
+- {{ subMenuItem.titulo }}
                             </a>
                         </li>
                     </ul>
@@ -94,7 +94,7 @@
                         <li *ngFor="let subMenuItem of item4B.submenu">
                             <a *ngIf="subMenuItem.mostrar" [routerLink]="subMenuItem.url"
                                 style="text-decoration: none; color: #E8F5E9; background-color: transparent; display: block; padding-left: 25px;">
-                                • {{ subMenuItem.titulo }}
+- {{ subMenuItem.titulo }}
                             </a>
                         </li>
                     </ul>
@@ -117,7 +117,7 @@
                         <li *ngFor="let subMenuItem of item55.submenu">
                             <a *ngIf="subMenuItem.mostrar" [routerLink]="subMenuItem.url"
                                 style="text-decoration: none; color: #E8F5E9; background-color: transparent; display: block; padding-left: 25px;">
-                                • {{ subMenuItem.titulo }}
+- {{ subMenuItem.titulo }}
                             </a>
                         </li>
                     </ul>
@@ -141,7 +141,7 @@
                             <li *ngFor="let subMenuItem of item7.submenu">
                                 <a *ngIf="subMenuItem.mostrar" [routerLink]="subMenuItem.url"
                                     style="text-decoration: none; color: #E8F5E9; background-color: transparent; display: block; padding-left: 25px;">
-                                    • {{ subMenuItem.titulo }}
+- {{ subMenuItem.titulo }}
                                 </a>
                             </li>
                         </ul>
@@ -166,7 +166,7 @@
                             <li *ngFor="let subMenuItem of item44.submenu">
                                 <a *ngIf="subMenuItem.mostrar" [routerLink]="subMenuItem.url"
                                     style="text-decoration: none; color: #E8F5E9; background-color: transparent; display: block; padding-left: 25px;">
-                                    • {{ subMenuItem.titulo }}
+- {{ subMenuItem.titulo }}
                                 </a>
                             </li>
                         </ul>
@@ -189,9 +189,9 @@
                         </a>
                         <ul aria-expanded="false" class="collapse" style="background-color: #9c0031b6;">
                             <li *ngFor="let subMenuItem of item5.submenu">
-                                <a [routerLink]="subMenuItem.url"
+                                <a *ngIf="subMenuItem.mostrar !== false" [routerLink]="subMenuItem.url"
                                     style="text-decoration: none; color: #E8F5E9; background-color: transparent; display: block; padding-left: 25px;">
-                                    • {{ subMenuItem.titulo }}
+- {{ subMenuItem.titulo }}
                                 </a>
                             </li>
                         </ul>
@@ -215,7 +215,7 @@
                         <li *ngFor="let subMenuItem of item10.submenu">
                             <a [routerLink]="subMenuItem.url"
                                 style="text-decoration: none; color: #E8F5E9; background-color: transparent; display: block; padding-left: 25px;">
-                                • {{ subMenuItem.titulo }}
+- {{ subMenuItem.titulo }}
                             </a>
                         </li>
                     </ul>

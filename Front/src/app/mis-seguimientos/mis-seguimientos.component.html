@@ -17,7 +17,7 @@
 		  <label for="folioCompra">Folio Interno</label>
 		  <div class="input-group">
 			<input id="folioCompra" name="folio" class="form-control" [(ngModel)]="folio" required maxlength="200" [disabled]="bloqueado">
-			<button class="btn btn-primary" type="submit" [disabled]="bloqueado">{{consultando ? 'Buscando…' : 'Buscar compra'}}</button>
+			<button class="btn btn-primary btn-sicai-accion" type="submit" [disabled]="bloqueado">{{consultando ? 'Buscando…' : 'Buscar compra'}}</button>
 		  </div>
 		</form>
 	  </div>
@@ -63,7 +63,7 @@
       <textarea id="observaciones" name="observaciones" class="form-control mb-3" [(ngModel)]="observaciones" maxlength="2000"></textarea>
     </fieldset>
 	<div class="text-center">
-    <button class="btn btn-primary" type="submit" [disabled]="ocupado || consultando">{{ocupado ? 'Guardando…' : 'Guardar recepción'}}</button>
+    <button class="btn btn-primary btn-sicai-accion" type="submit" [disabled]="ocupado || consultando">{{ocupado ? 'Guardando…' : 'Guardar recepción'}}</button>
     </div>
     
   </form>
@@ -81,7 +81,7 @@
     </div>
 	</div>
   
-	  <p>Folio Interno: <b>{{seleccionada.folio_compra}}</b> · Factura: {{seleccionada.folio_factura || 'Sin referencia'}}<br>
+	  <p>Folio Interno: <b>{{seleccionada.folio_interno}}</b> · Factura: {{seleccionada.folio_factura || 'Sin referencia'}}<br>
 		Fecha de compra: {{seleccionada.fecha_compra | date:'dd/MM/yyyy'}} · Comprado: {{seleccionada.total_articulos}}<br>
 		Registró: {{seleccionada.usuario_registro || 'No disponible en el registro histórico'}}
 		<span *ngIf="seleccionada.registrado_en"> · {{seleccionada.registrado_en | date:'dd/MM/yyyy HH:mm:ss'}}</span>

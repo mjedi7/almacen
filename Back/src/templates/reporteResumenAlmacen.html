@@ -4,6 +4,12 @@
 <head>
   <meta charset="UTF-8">
   <title>{{titulo}}</title>
+  <style>
+    @page {
+      size: letter landscape;
+      margin: 12mm;
+    }
+  </style>
 </head>
 
 <body class="report">
@@ -35,10 +41,6 @@
         <td class="report-meta__label" style="width: 18%; text-align: left;">Fecha del reporte:</td>
         <td style="width: 32%; text-align: left;">{{fechaReporte}}</td>
       </tr>
-      <tr>
-        <td class="report-meta__label">Generado por:</td>
-        <td colspan="3">{{usuario}}</td>
-      </tr>
     </tbody>
   </table>
 
@@ -46,15 +48,16 @@
   <table class="report-table">
     <thead>
       <tr>
-        <th style="width: 20%;">PARTIDA</th>
-        <th style="width: 7%;">NO.</th>
-        <th style="width: 9%;">SALDO INI. {{anioAnterior}}</th>
-        <th style="width: 9%;">SALDO INI. {{anioActual}}</th>
-        <th style="width: 11%;">ENTRADAS {{#if mes}}{{mes}} {{/if}}{{anioActual}}</th>
-        <th style="width: 9%;">SALIDAS {{anioAnterior}}</th>
-        <th style="width: 9%;">SALIDAS {{anioActual}}</th>
-        <th style="width: 13%;">SALDO FINAL {{anioAnterior}}</th>
-        <th style="width: 13%;">SALDO FINAL {{anioActual}}</th>
+        <th style="width: 17%;">PARTIDA</th>
+        <th style="width: 6%;">NO.</th>
+        <th style="width: 8%;">SALDO INI. {{anioAnterior}}</th>
+        <th style="width: 8%;">SALDO INI. {{anioActual}}</th>
+        <th style="width: 10%;">ENTRADAS {{#if mes}}{{mes}} {{/if}}{{anioActual}}</th>
+        <th style="width: 8%;">SALIDAS {{anioAnterior}}</th>
+        <th style="width: 8%;">SALIDAS {{anioActual}}</th>
+        <th style="width: 11%;">SALDO FINAL {{anioAnterior}}</th>
+        <th style="width: 11%;">SALDO FINAL {{anioActual}}</th>
+        <th style="width: 13%;">SALDO FINAL {{anioAnterior}} + {{anioActual}}</th>
       </tr>
     </thead>
     <tbody>
@@ -70,18 +73,20 @@
         <td class="text-right nowrap text-danger">{{this.salidasActual}}</td>
         <td class="text-right nowrap font-bold">{{this.saldoFinalAnterior}}</td>
         <td class="text-right nowrap font-bold">{{this.saldoFinalActual}}</td>
+        <td class="text-right nowrap font-bold">{{this.saldoFinalTotal}}</td>
       </tr>
       {{/each}}
       {{else}}
       <tr>
-        <td colspan="9" class="empty-state">
+        <td colspan="10" class="empty-state">
           No se encontraron registros para los criterios seleccionados.
         </td>
       </tr>
       {{/if}}
     </tbody>
     <!-- Fila de Totales Generales de la Tabla -->
-    <tfoot>
+    </tbody>
+    <tbody class="fila-totales-tabla" style="page-break-inside: avoid; break-inside: avoid;">
       <tr style="background-color: #f1f1f1; font-weight: bold;">
         <td colspan="2" class="text-right">TOTAL MOVIMIENTOS:</td>
         <td class="text-right nowrap">{{totales.saldoInicialAnterior}}</td>
@@ -91,8 +96,10 @@
         <td class="text-right nowrap text-danger">{{totales.salidasActual}}</td>
         <td class="text-right nowrap">{{totales.saldoFinalAnterior}}</td>
         <td class="text-right nowrap">{{totales.saldoFinalActual}}</td>
+        <td class="text-right nowrap">{{totales.saldoFinalTotal}}</td>
       </tr>
-    </tfoot>
+    </tbody>
+  </table>
   </table>
 
   <!-- Bloque Inferior: Saldo Almacén Global -->
@@ -102,7 +109,7 @@
         <!-- Espacio izquierdo libre o notas -->
       </div>
       <div>
-        <table class="tabla-totales" style="width: 350px;">
+        <table class="tabla-totales" style="width: 390px;">
           <thead>
             <tr>
               <th colspan="2" style="text-align: center; background-color: #6c757d; color: white; padding: 5px;">SALDO ALMACÉN GENERAL</th>
@@ -132,6 +139,10 @@
             <tr style="background-color: #e9ecef;">
               <td class="font-bold text-primary">Saldo Final {{anioActual}}:</td>
               <td class="text-right nowrap font-bold text-primary">{{saldoAlmacen.finalActual}}</td>
+            </tr>
+            <tr style="border-top: 1.5px solid #000; background-color: #dee2e6;">
+              <td class="font-bold text-primary">Saldo Final Total ({{anioAnterior}} + {{anioActual}}):</td>
+              <td class="text-right nowrap font-bold text-primary">{{saldoAlmacen.finalTotal}}</td>
             </tr>
           </tbody>
         </table>

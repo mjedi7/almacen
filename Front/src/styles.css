@@ -9,43 +9,70 @@
     cursor: pointer;
 }
 
+
 /* //////////////////////////Tablas//////////////////////////// */
+
+/* Tabla */
+table.dataTable,
 .table-striped {
     border-radius: 10px;
     margin: 0 auto;
     font-size: 1em;
-    width: 80%;
     font-family: sans-serif;
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.10);
+    border-collapse: separate;
+    border-spacing: 0;
 }
 
-.table-striped thead tr {
-    background-color: #b40f0f;
-    color: #ffff;
-    text-align: left;
-}
-
-.table-striped th,
-.table-striped td {
+/* Encabezados */
+table.dataTable thead th,
+.table-striped thead th {
+    background-color: #797A7C !important;
+    color: #FFFFFF !important;
+    text-align: center;
+    border-color: #696A6C !important;
     padding: 12px 15px;
 }
 
+/* Filas */
+table.dataTable tbody tr,
 .table-striped tbody tr {
-    border-bottom: 1px solid #dad9d9;
+    border-bottom: 1px solid #DAD9D9;
 }
 
+/* Filas impares */
+table.dataTable tbody tr:nth-child(odd),
+.table-striped tbody tr:nth-of-type(odd) {
+    background-color: #E8E3DB !important;
+}
+
+/* Filas pares */
+table.dataTable tbody tr:nth-child(even),
 .table-striped tbody tr:nth-of-type(even) {
-    background-color: #ffffff;
+    background-color: #FFFFFF !important;
 }
 
+/* Celdas */
+table.dataTable tbody td,
+.table-striped tbody td {
+    color: #333333;
+    padding: 12px 15px;
+    vertical-align: middle;
+}
+
+/* Última fila */
+table.dataTable tbody tr:last-child,
 .table-striped tbody tr:last-of-type {
-    border-bottom: 2px solid #dddddd;
+    border-bottom: 2px solid #797A7C;
 }
 
+/* Fila seleccionada o activa */
+table.dataTable tbody tr.active-row,
 .table-striped tbody tr.active-row {
     font-weight: bold;
-    color: #b40f0f;
+    color: #333333;
 }
+
 
 .hr-color, .hr-titulos, .hr-titulosreins, .hr-cambiocontrasena {
     background-color: #b40f0f;
@@ -284,3 +311,285 @@ aside.left-sidebar:not(.mini-sidebar-active) .hide-menu {
     }
 }
 
+/* ENCABEZADOS DE TARJETAS Y SUBTÍTULOS */
+
+.card > .card-header {
+    background-color: #9C0031 !important;
+    color: #FFFFFF !important;
+    border: none !important;
+
+    border-radius: 20px !important;
+    background-clip: padding-box !important;
+
+    margin: 1px !important;
+    padding: 14px 20px !important;
+
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+}
+
+/* Títulos dentro de los encabezados */
+.card > .card-header .card-title {
+    color: #FFFFFF !important;
+    font-weight: 700;
+}
+
+/* Evitar que estilos heredados alteren las esquinas */
+.card > .card-header:first-child {
+    border-radius: 20px !important;
+}
+
+.card > .card-header:last-child {
+    border-radius: 20px !important;
+}
+
+/* SUBTÍTULOS INDEPENDIENTES DE LOS MÓDULOS */
+
+.container-fluid > .text-center > h3:not(.card-title),
+.container-fluid > h4:not(.card-title),
+.container-fluid > h5:not(.card-title) {
+    background-color: #9C0031;  
+    color: #FFFFFF !important;
+    border-radius: 20px;
+    padding: 8px 16px;
+    margin: 15px auto;
+    box-shadow: 0 3px 5px rgba(0, 0, 0, 0.12);
+
+    font-size: 22px !important;
+}
+
+/* Texto interno */
+.container-fluid > .text-center > h3 b,
+.container-fluid > h4 b,
+.container-fluid > h5 b {
+    color: #FFFFFF !important;
+}
+
+/* Subtítulos con contenedores Titulo/titulo */
+.Titulo > h3,
+.titulo > h4 {
+    background-color: #9C0031;
+    color: #FFFFFF !important;
+    border-radius: 20px;
+    padding: 8px 16px;
+    box-shadow: 0 3px 5px rgba(0, 0, 0, 0.12);
+
+    font-size: 22px !important;
+}
+
+/* Texto interno */
+.Titulo > h3,
+.titulo > h5 {
+    color: #FFFFFF !important;
+}
+
+.container-fluid .contenedor-partidas > .text-center > h3 {
+    background-color: #9C0031;
+    color: #FFFFFF !important;
+    border-radius: 20px;
+    padding: 8px 16px;
+    margin: 15px auto;
+    box-shadow: 0 3px 5px rgba(0, 0, 0, 0.12);
+
+    font-size: 22px !important;
+}
+
+.container-fluid .contenedor-partidas > .text-center > h3 b {
+    color: #FFFFFF !important;
+}
+
+/* Subtítulos dentro de .container */
+.container > .text-center > h3 {
+    background-color: #9C0031;
+    color: #FFFFFF !important;
+    border-radius: 20px;
+    padding: 8px 16px;
+    margin: 15px auto;
+    box-shadow: 0 3px 5px rgba(0, 0, 0, 0.12);
+
+    font-size: 22px !important;
+}
+
+.container > .text-center > h3 b {
+    color: #FFFFFF !important;
+}
+
+/* Subtítulos de reportes */
+.titulo > h3,
+.titulo > h4 {
+    background-color: #9C0031;
+    color: #FFFFFF !important;
+    border-radius: 20px;
+    padding: 8px 16px;
+    margin: 15px auto;
+    box-shadow: 0 3px 5px rgba(0, 0, 0, 0.12);
+
+    font-size: 22px !important;
+}
+
+.titulo > h3 b,
+.titulo > h4 b {
+    color: #FFFFFF !important;
+}
+
+/* Título del reporte de existencias y saldos */
+.reporte-container > h2 {
+    background-color: #9C0031;
+    color: #FFFFFF !important;
+    border-radius: 20px;
+    padding: 8px 16px;
+    margin: 15px auto;
+    box-shadow: 0 3px 5px rgba(0, 0, 0, 0.12);
+
+    font-size: 22px !important;
+}
+
+/* Solo los botones seleccionados con btn-sicai-accion */
+.btn.btn-sicai-accion,
+button.btn-sicai-accion {
+  background-color: #9C0031 !important;
+  border-color: #9C0031 !important;
+  color: #ffffff !important;
+}
+
+.btn.btn-sicai-accion:hover,
+.btn.btn-sicai-accion:focus,
+.btn.btn-sicai-accion:active,
+button.btn-sicai-accion:hover,
+button.btn-sicai-accion:focus,
+button.btn-sicai-accion:active {
+  background-color: #7A0026 !important;
+  border-color: #7A0026 !important;
+  color: #ffffff !important;
+}
+
+.btn.btn-sicai-accion:disabled,
+button.btn-sicai-accion:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Igualar fondo del bloque SICAI con la barra superior */
+.topbar .top-navbar .navbar-header,
+.topbar .top-navbar .navbar-header .navbar-brand,
+.topbar .top-navbar .navbar-header img.dark-logo,
+.topbar .top-navbar .navbar-header img.letras {
+  background-color: #DEDACF !important;
+}
+
+/* COLORES PERSONALIZADOS - ARTÍCULOS BAJO STOCK */
+
+#articulos tbody tr > td {
+    background-color: var(--fila-color, transparent) !important;
+}
+
+/* =========================================
+   CORRECCIÓN DE ENCABEZADOS DATATABLES
+   ========================================= */
+
+table.dataTable.table thead th,
+table.dataTable.table thead td,
+table.table thead.thead-guinda th,
+table.table thead.thead-guinda td,
+table.dataTable thead.thead-guinda th {
+    background: #797A7C !important;
+    background-image: none !important;
+    color: #FFFFFF !important;
+    border-color: #696A6C !important;
+}
+
+/* Encabezado específico de Artículos bajo stock */
+table#articulos.dataTable thead th,
+table#articulos thead th {
+    background-color: #797A7C !important;
+    background-image: none !important;
+    color: #FFFFFF !important;
+    border-color: #696A6C !important;
+}
+
+/* =========================================
+   FORZAR COLOR DE ENCABEZADOS DATATABLES
+   ========================================= */
+
+table.dataTable thead th,
+table.dataTable thead td,
+table.dataTable thead th *,
+table.dataTable thead td * {
+    background-color: #797A7C !important;
+    background-image: none !important;
+    color: #FFFFFF !important;
+    border-color: #696A6C !important;
+}
+
+/* Bootstrap/DataTables: fondos aplicados a las celdas */
+table.dataTable > thead > tr > th,
+table.dataTable > thead > tr > td {
+    box-shadow: none !important;
+}
+
+
+/* =========================================
+   SUBTÍTULOS DE TARJETAS
+   ========================================= */
+
+.card > .card-header.subtitulo-verde {
+    background-color: #387C58 !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 20px !important;
+    background-clip: padding-box !important;
+    margin: 1px !important;
+    padding: 14px 20px !important;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+}
+
+.card > .card-header.subtitulo-verde .card-title {
+    color: #FFFFFF !important;
+    font-weight: 700;
+}
+
+/* SUBTÍTULOS VERDES */
+.card-header.subtitulo-verde {
+    background-color: #387C58 !important;
+    background-image: none !important;
+    color: #FFFFFF !important;
+}
+
+.card-header.subtitulo-verde * {
+    color: #FFFFFF !important;
+}
+
+/* =========================================
+   SUBTÍTULOS VERDES
+   ========================================= */
+
+.container h3.subtitulo-verde,
+.container label.subtitulo-verde,
+h3.subtitulo-verde,
+label.subtitulo-verde {
+    color: #387C58 !important;
+}
+
+/* =========================================
+   SUBTÍTULOS DE REPORTES - RECTÁNGULO INTERIOR
+   ========================================= */
+
+div.titulo.subtitulo-verde h3 {
+    background-color: #387C58 !important;
+    background-image: none !important;
+    color: #FFFFFF !important;
+}
+
+div.titulo.subtitulo-verde h3 b {
+    color: #FFFFFF !important;
+}
+
+/* Mantener blancos los títulos de los encabezados verdes */
+.card-header.subtitulo-verde .card-title,
+.card-header.subtitulo-verde label {
+    color: #FFFFFF !important;
+}
+
+/* Conservar el texto oscuro de las insignias */
+.card-header.subtitulo-verde .badge {
+    color: #212529 !important;
+}

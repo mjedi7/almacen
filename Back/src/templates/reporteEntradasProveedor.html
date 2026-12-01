@@ -33,10 +33,7 @@
     <tbody>
       <tr>
         <td class="report-meta__label" style="width: 12%;">Proveedor:</td>
-        <td style="width: 48%;">{{proveedor.razonSocial}}</td>
-
-        <td class="report-meta__label" style="width: 18%; text-align: left;">Tipo de reporte:</td>
-        <td style="width: 22%; text-align: left;">Por proveedor</td>
+        <td colspan="3" style="width: 88%;">{{proveedor.razonSocial}}</td>
       </tr>
       <tr>
         <td class="report-meta__label">Período:</td>
@@ -52,8 +49,8 @@
   <table class="report-table">
     <thead>
       <tr>
-        <th style="width: 14%;">Folio</th>
-        <th style="width: 36%;">Artículo / Concepto</th>
+        <th style="width: 18%;">Clave</th>
+        <th style="width: 32%;">Artículo / Concepto</th>
         <th style="width: 12%;">Fecha</th>
         <th style="width: 12%; text-align: right;">Importe</th>
         <th style="width: 12%; text-align: right;">Impuesto</th>
@@ -64,7 +61,7 @@
       {{#if hayRegistros}}
       {{#each registros}}
       <tr>
-        <td class="text-center">{{this.folioFactura}}</td>
+        <td class="text-center">{{this.claveArticulo}}</td>
         <td class="text-left">{{#if this.articulo}}{{this.articulo}}{{else}}{{this.concepto}}{{/if}}</td>
         <td class="text-center">{{this.fechaCompra}}</td>
         <td class="text-right nowrap">{{this.importe}}</td>
@@ -75,7 +72,7 @@
       {{else}}
       <tr>
         <td colspan="6" class="empty-state">
-          No se encontraron compras para el proveedor y el período seleccionados.
+          No se encontraron compras para el período seleccionado.
         </td>
       </tr>
       {{/if}}

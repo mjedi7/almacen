@@ -29,22 +29,6 @@ const buscarRutaCss = (nombreCss) => {
   return rutasPosibles.find((ruta) => fs.existsSync(ruta)) || null;
 };
 
-// Extractor robusto de nombre de usuario para auditoría
-/*const resolverUsuarioAuditoria = (data, pdfOptions) => {
-  const candidato =
-    pdfOptions?.usuario ||
-    pdfOptions?.usuarioPie ||
-    data?.usuarioPie ||
-    data?.nombreUsuario ||
-    data?.user ||
-    (typeof data?.usuario === 'string' ? data.usuario : data?.usuario?.nombre || data?.usuario?.username) ||
-    data?.nombre ||
-    '';
-
-  const textoLimpio = String(candidato).trim();
-  return textoLimpio.length > 0 ? textoLimpio : 'ADMINISTRADOR';
-};*/
-
 const resolverUsuarioAuditoria = (data, pdfOptions) => {
   const candidato =
     pdfOptions?.usuario ||
@@ -153,6 +137,13 @@ async function generarPDF(templateName, data, pdfOptions = {}) {
       htmlParaRender = htmlFinal.replace(
         '</head>',
         `<style>\n${cssAInyectar}\n</style>\n</head>`
+      );
+    }
+
+    if (opcionesPuppeteer.landscape) {
+      htmlParaRender = htmlParaRender.replace(
+        '</head>',
+        `<style>\n@page {\n  size: letter landscape !important;\n  margin: 8mm 10mm 28mm 10mm;\n}\nbody.report {\n  font-size: 8pt;\n}\ntable.report-table th,\ntable.report-table td {\n  padding: 2.5px 4px;\n  font-size: 7.3pt;\n}\n</style>\n</head>`
       );
     }
 

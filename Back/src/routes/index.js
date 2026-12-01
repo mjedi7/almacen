@@ -2,10 +2,11 @@ const multer = require('multer')
 const { Router } = require('express');
 const router = Router();
 
-const { getAlumnos, registrarStock,recargarStock, transferirArticulosPlantel, getListaArticulosTransferir, eliminarArticulo, confirmarTransferencia, getxistencias, getexistenciasBajas, UsarArticuloPlantel, getSalidas, getexistenciaPlantel, confirmarTransferenciaEnPlantel, recibirEntregaParcial,getComprasPorFolio, getHistorialItem, registrarRecepcionBatch, getDetalleCompraPorFolio} = require('../controllers/index.controller');
+const { getAlumnos, registrarStock,recargarStock, transferirArticulosPlantel, getListaArticulosTransferir, eliminarArticulo, confirmarTransferencia, getxistencias, getexistenciasBajas, UsarArticuloPlantel, getSalidas, getexistenciaPlantel, confirmarTransferenciaEnPlantel, recibirEntregaParcial,getComprasPorFolio, getHistorialItem, registrarRecepcionBatch, getDetalleCompraPorFolio, obtenerSiguienteFolioCompra} = require('../controllers/index.controller');
 const { validarJWT } = require('../middlewares/validar-jwt');
 
 router.get('/alumnos', [validarJWT], getAlumnos);
+router.get('/siguienteFolioCompra', obtenerSiguienteFolioCompra);
 
 
 router.post('/registrarStock', registrarStock);

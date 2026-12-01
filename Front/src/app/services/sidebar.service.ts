@@ -147,7 +147,8 @@ setMini(mini: boolean): void {
       icono: 'mdi mdi-gauge',
       submenu: [
         { titulo: 'Ver usuarios', url: 'lista-usuarios', mostrar: true },
-        { titulo: 'Encargados de Plantel', url: 'encargados-plantel', mostrar: true }
+        { titulo: 'Encargados de Plantel', url: 'encargados-plantel', mostrar: true },
+        {titulo: 'Crear Usuario', url: 'crear-usuario', mostrar: true}
       ]
     }
   ];

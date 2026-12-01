@@ -19,23 +19,14 @@ const generarReporteSalidasXPartida = async (req, res) => {
   try {
     const { partida, fecha_inicio, fecha_fin, usuario } = req.body;
 
-    console.log('>>> [DEBUG] Parámetros recibidos en backend:', {
-      partida,
-      fecha_inicio,
-      fecha_fin
-    });
-
     const params = [fecha_inicio, fecha_fin];
     let condicionPartida = '';
 
-    // Solo filtra por partida si NO es '0' y no viene vacía
     if (partida && partida !== '0') {
       params.push(partida.toString().trim());
       condicionPartida = `AND par.clave = $${params.length}`;
     }
 
-    // Se agrupa únicamente por Partida, Plantel (ct) y Proveedor (pro)
-    // Los folios de transferencia de ese mismo plantel y proveedor se unifican separados por coma
     const query = `
       SELECT 
         par.clave AS "partida_clave",
@@ -46,7 +37,11 @@ const generarReporteSalidasXPartida = async (req, res) => {
         COALESCE(
           STRING_AGG(DISTINCT mdg.folio_transferencia::TEXT, ', ' ORDER BY mdg.folio_transferencia::TEXT),
           '-'
-        ) AS "folio_compra",
+        ) AS "folio_transferencia",
+        COALESCE(
+          NULLIF(STRING_AGG(DISTINCT comp_info.folios_mes, ', '), ''),
+          '-'
+        ) AS "folio_interno",
         SUM(mdg.num_articulos_solicitados * cos.precio_unitario) AS "total_movimiento"
       FROM movimientosdg mdg
         INNER JOIN centro_trabajo ct ON mdg.id_centrotrabajo_transfiere = ct.id
@@ -54,6 +49,34 @@ const generarReporteSalidasXPartida = async (req, res) => {
         INNER JOIN cat_proveedores pro ON pro.id = cos.id_proveedor
         INNER JOIN cat_articulos art ON art.id = cos.id_articulo
         INNER JOIN cat_partidas par ON par.id = art.id_partidas
+        LEFT JOIN LATERAL (
+          SELECT STRING_AGG(
+            DISTINCT (
+              c.folio_interno::TEXT || 
+              CASE 
+                WHEN c.fecha_compra IS NOT NULL THEN 
+                  ' (' || CASE EXTRACT(MONTH FROM c.fecha_compra::DATE)
+                    WHEN 1 THEN 'Enero'
+                    WHEN 2 THEN 'Febrero'
+                    WHEN 3 THEN 'Marzo'
+                    WHEN 4 THEN 'Abril'
+                    WHEN 5 THEN 'Mayo'
+                    WHEN 6 THEN 'Junio'
+                    WHEN 7 THEN 'Julio'
+                    WHEN 8 THEN 'Agosto'
+                    WHEN 9 THEN 'Septiembre'
+                    WHEN 10 THEN 'Octubre'
+                    WHEN 11 THEN 'Noviembre'
+                    WHEN 12 THEN 'Diciembre'
+                  END || ')'
+                ELSE ''
+              END
+            ),
+            ', '
+          ) AS folios_mes
+          FROM compras c
+          WHERE c.id_costo = cos.id
+        ) comp_info ON TRUE
       WHERE mdg.fecha::DATE >= TO_DATE($1, 'DD/MM/YYYY')
         AND mdg.fecha::DATE <= TO_DATE($2, 'DD/MM/YYYY')
         ${condicionPartida}
@@ -63,9 +86,7 @@ const generarReporteSalidasXPartida = async (req, res) => {
     `;
 
     const { rows } = await pool.query(query, params);
-    console.log(`>>> [DEBUG] Filas unificadas encontradas: ${rows.length}`);
 
-    // Agrupación por partida
     let subtotalGeneral = 0;
     const gruposMap = new Map();
 
@@ -89,7 +110,8 @@ const generarReporteSalidasXPartida = async (req, res) => {
       grupo.movimientos.push({
         centro_trabajo: item.centro_trabajo,
         proveedor: capitalizar(item.proveedor),
-        folio_compra: item.folio_compra,
+        folio_transferencia: item.folio_transferencia,
+        folio_interno: item.folio_interno,
         monto: monto.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
       });
     }
@@ -97,7 +119,6 @@ const generarReporteSalidasXPartida = async (req, res) => {
     const formatoMoneda = (valor) =>
       valor.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-    // Calcular Subtotal, I.V.A. (16%) y Total con IVA por cada partida
     const gruposPartidas = Array.from(gruposMap.values()).map(g => {
       const ivaGrupo = g.subtotal * 0.16;
       const totalGrupo = g.subtotal + ivaGrupo;

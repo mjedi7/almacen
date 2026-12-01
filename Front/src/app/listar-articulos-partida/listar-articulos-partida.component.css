@@ -29,6 +29,6 @@ table.dataTable td:nth-child(2) {
 
 /* Encabezado de la tabla */
 ::ng-deep table.dataTable.table thead th {
-  background-color: #9c0031 !important;
+  background-color: #797A7C !important;
   color: #ffffff !important;
 }

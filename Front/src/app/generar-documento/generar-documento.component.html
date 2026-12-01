@@ -15,25 +15,51 @@
           <h4 class="mb-2" style="color: #003366;">1. Datos de la compra</h4>
 
           <div class="row">
-            <div class="col-12 col-md-5 mb-2">
-              <label class="font-weight-bold fw-semibold mb-1" for="folioInterno" style="color: #660000;">Folio Interno</label>
-              <input [(ngModel)]="stock.folio" type="text" class="form-control" name="Folio" id="folioInterno"
-                placeholder="Capture el folio interno" required #Folio="ngModel">
-              <small class="form-text text-muted">Identifica la compra y sus entregas posteriores.</small>
-              <small *ngIf="Folio.invalid && Folio.touched" class="form-text text-danger">Capture el folio interno.</small>
+            <div class="col-12 col-md-4 mb-2">
+              <label class="font-weight-bold fw-semibold mb-1" for="folioInterno" style="color: #660000;">Folio
+                Interno</label>
+              <input [(ngModel)]="stock.folio_interno" type="number" class="form-control" name="Folio" id="folioInterno"
+                placeholder="Consecutivo automático" readonly required #Folio="ngModel">
+              <small class="form-text text-muted">Consecutivo asignado automáticamente (último folio + 1).</small>
+              <small *ngIf="Folio.invalid && Folio.touched" class="form-text text-danger">Capture el folio
+                interno.</small>
               <div class="alert alert-danger" *ngIf="error" role="alert">
                 {{ error }}
               </div>
             </div>
 
-            <div class="col-12 col-md-3 mb-2">
+            <div class="col-12 col-md-4 mb-2">
+              <label class="font-weight-bold fw-semibold mb-1" for="mesComprobacion" style="color: #660000;">Mes de
+                comprobación</label>
+              <select [(ngModel)]="mesComprobacion" (change)="actualizarFolioComprobacion()" id="mesComprobacion"
+                class="form-control" name="mesComprobacion" #MesComp="ngModel">
+                <option [ngValue]="''">Selecciona un mes</option>
+                <option *ngFor="let mes of listarMeses" [ngValue]="mes">{{ mes }}</option>
+              </select>
+              <small class="form-text text-muted">Selecciona el mes para el folio de comprobación.</small>
+              <div class="alert alert-danger" *ngIf="error" role="alert">
+                {{ error }}
+              </div>
+            </div>
+
+            <div class="col-12 col-md-4 mb-2">
+              <label class="font-weight-bold fw-semibold mb-1" for="folioComprobacion">Folio de comprobación</label>
+              <input id="folioComprobacion" name="folioComprobacion" type="text" class="form-control"
+                placeholder="Ej. 12/DICIEMBRE (número/mes)" [(ngModel)]="stock.folio_comprobacion">
+              <small class="form-text text-muted">Formato: número/mes (puedes ajustarlo si hace falta).</small>
+            </div>
+
+            <div class="col-12 col-md-4 mb-2">
               <label class="font-weight-bold fw-semibold mb-1" for="fechaCompra">Fecha de compra</label>
               <input [(ngModel)]="stock.fechaAd" type="date" class="form-control" name="FechaAdqui" id="fechaCompra"
                 placeholder="" required #FechaAdqui="ngModel">
               <small *ngIf="FechaAdqui.invalid && FechaAdqui.touched"
                 class="form-text text-danger animated fadeIn">Campo obligatorio</small>
             </div>
-            <div class="col-12 col-md-4 mb-2">
+          </div>
+
+          <div class="row">
+            <div class="col-12 col-md-6 mb-2">
               <label class="font-weight-bold fw-semibold mb-1" for="facturaCompra">Folio de factura (opcional)</label>
               <input id="facturaCompra" name="folioFactura" class="form-control" maxlength="200"
                 [(ngModel)]="stock.folio_factura">
@@ -44,7 +70,8 @@
 
       <!-- SECCIÓN 2: Artículo e importes (Se desbloquea SOLO si Folio Y Fecha son válidos en la Sección 1) -->
       <section class="card mb-2">
-        <fieldset [disabled]="!f.controls['Folio']?.valid || !f.controls['FechaAdqui']?.valid" style="border: 0; padding: 0; margin: 0;">
+        <fieldset [disabled]="!f.controls['Folio']?.valid || !f.controls['FechaAdqui']?.valid"
+          style="border: 0; padding: 0; margin: 0;">
           <div class="card-body p-2">
             <h4 class="mb-2" style="color: #003366;">2. Artículo e importes</h4>
             <div class="row">
@@ -57,28 +84,32 @@
                     <option [value]="item.id">{{item.clave}} -- {{item.descripcion}}</option>
                   </ng-container>
                 </select>
-                <small *ngIf="Partida.invalid && Partida.touched" class="form-text text-danger animated fadeIn">Campo obligatorio</small>
+                <small *ngIf="Partida.invalid && Partida.touched" class="form-text text-danger animated fadeIn">Campo
+                  obligatorio</small>
               </div>
-              
+
               <div class="col-12 col-lg-8 mb-2">
                 <div style="position: relative;">
                   <label class="font-weight-bold fw-semibold mb-1" for="inputProducto">Producto</label>
                   <input type="text" class="form-control" id="inputProducto" name="Producto" autocomplete="off"
-                    [(ngModel)]="productoBuscado" (input)="filtrarProductos()" [ngModelOptions]="{standalone: true}"
-                    placeholder="Escribe el nombre del artículo" required ngModel #Producto="ngModel" />
-                  <small *ngIf="Producto.invalid && Producto.touched" class="form-text text-danger animated fadeIn">Campo obligatorio</small>
-                  <ul *ngIf="productosFiltrados.length > 0" class="list-group mt-1" style="
-                        position: absolute;
-                        z-index: 1000;
-                        left: 0; right: 0; margin: 0;
-                        max-height: 280px;
-                        overflow-y: auto;
-                        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-                        background-color: white;
-                        border: 1px solid #ccc;
-                  ">
+                    [(ngModel)]="productoBuscado" (focus)="abrirListaProductos()" (input)="filtrarProductos()"
+                    [ngModelOptions]="{standalone: true}" placeholder="Escribe el nombre del artículo" required ngModel
+                    #Producto="ngModel" />
+                  <small *ngIf="Producto.invalid && Producto.touched"
+                    class="form-text text-danger animated fadeIn">Campo obligatorio</small>
+                  <ul *ngIf="mostrarListaProductos && productosFiltrados.length > 0" class="list-group mt-1" style="
+        position: absolute;
+        z-index: 1000;
+        left: 0; right: 0; margin: 0;
+        max-height: 280px;
+        overflow-y: auto;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        background-color: white;
+        border: 1px solid #ccc;
+  ">
                     <li class="list-group-item list-group-item-action" role="button" tabindex="0"
-                      *ngFor="let producto of productosFiltrados" (click)="seleccionarProducto(producto)"
+                      *ngFor="let producto of productosFiltrados"
+                      (mousedown)="$event.preventDefault(); seleccionarProducto(producto)"
                       (keydown.enter)="seleccionarProducto(producto)"
                       (keydown.space)="$event.preventDefault(); seleccionarProducto(producto)">
                       {{ producto.descripcion }}
@@ -91,8 +122,11 @@
 
               <div class="col-12 col-md-4 col-lg-2 mb-2">
                 <label class="font-weight-bold fw-semibold mb-1" for="cantidadComprada">Cantidad comprada</label>
-                <input [(ngModel)]="stock.cantidad" type="number" class="form-control" name="Cantidad" id="cantidadComprada" min="1" step="1" (change)="calculoCompra()" placeholder="" required #Cantidad="ngModel">
-                <small *ngIf="Cantidad.invalid && Cantidad.touched" class="form-text text-danger animated fadeIn">Campo obligatorio</small>
+                <input [(ngModel)]="stock.cantidad" type="number" class="form-control" name="Cantidad"
+                  id="cantidadComprada" min="1" step="1" (change)="calculoCompra()" placeholder="" required
+                  #Cantidad="ngModel">
+                <small *ngIf="Cantidad.invalid && Cantidad.touched" class="form-text text-danger animated fadeIn">Campo
+                  obligatorio</small>
               </div>
 
               <div class="col-12 col-md-4 col-lg-2 mb-2">
@@ -114,7 +148,8 @@
                 <label class="font-weight-bold fw-semibold mb-1" for="costoUnitario">Costo unitario</label>
                 <input [(ngModel)]="stock.costo" type="text" class="form-control" name="Costo" id="costoUnitario"
                   (change)="calculoCompra()" placeholder="" required #Costo="ngModel">
-                <small *ngIf="Costo.invalid && Costo.touched" class="form-text text-danger animated fadeIn">Campo obligatorio</small>
+                <small *ngIf="Costo.invalid && Costo.touched" class="form-text text-danger animated fadeIn">Campo
+                  obligatorio</small>
               </div>
 
               <div class="col-12 col-md-4 col-lg-2 mb-2">
@@ -127,7 +162,8 @@
                 <label class="font-weight-bold fw-semibold mb-1" for="ivaCompra">IVA</label>
                 <input [(ngModel)]="stock.iva" type="text" class="form-control" name="Iva" id="ivaCompra" placeholder=""
                   readonly #Iva="ngModel">
-                <small *ngIf="Iva.invalid && Iva.touched" class="form-text text-danger animated fadeIn">Campo obligatorio</small>
+                <small *ngIf="Iva.invalid && Iva.touched" class="form-text text-danger animated fadeIn">Campo
+                  obligatorio</small>
               </div>
 
               <div class="col-12 col-md-4 col-lg-3 mb-2">
@@ -139,9 +175,12 @@
 
             <div class="row">
               <div class="col-12 col-md-12 mb-2">
-                <label class="font-weight-bold fw-semibold mb-1" for="comentarioCompra">Descripción y/o comentario</label>
-                <input [(ngModel)]="stock.descripcion" type="text" class="form-control" name="Comentario" id="comentarioCompra" placeholder="" #Comentario="ngModel">
-                <small *ngIf="Comentario.invalid && Comentario.touched" class="form-text text-danger animated fadeIn">Campo obligatorio</small>
+                <label class="font-weight-bold fw-semibold mb-1" for="comentarioCompra">Descripción y/o
+                  comentario</label>
+                <input [(ngModel)]="stock.descripcion" type="text" class="form-control" name="Comentario"
+                  id="comentarioCompra" placeholder="" #Comentario="ngModel">
+                <small *ngIf="Comentario.invalid && Comentario.touched"
+                  class="form-text text-danger animated fadeIn">Campo obligatorio</small>
               </div>
             </div>
           </div>
@@ -150,7 +189,8 @@
 
       <!-- SECCIÓN 3: Proveedor (Se desbloquea SOLO si Partida Y Cantidad son válidas en la sección 2) -->
       <section class="card mb-2">
-        <fieldset [disabled]="!f.controls['Partida']?.valid || !f.controls['Cantidad']?.valid" style="border: 0; padding: 0; margin: 0;">
+        <fieldset [disabled]="!f.controls['Partida']?.valid || !f.controls['Cantidad']?.valid"
+          style="border: 0; padding: 0; margin: 0;">
           <div class="card-body p-2">
             <h4 class="mb-2" style="color: #003366;">3. Proveedor</h4>
             <div class="row">
@@ -163,21 +203,24 @@
                     <option [value]="prov.id">{{prov.razon_social}}</option>
                   </ng-container>
                 </select>
-                <small *ngIf="Proveedor.invalid && Proveedor.touched" class="form-text text-danger animated fadeIn">Campo obligatorio</small>
+                <small *ngIf="Proveedor.invalid && Proveedor.touched"
+                  class="form-text text-danger animated fadeIn">Campo obligatorio</small>
               </div>
 
               <div class="col-12 col-md-4 col-lg-2 mb-2">
                 <label class="font-weight-bold fw-semibold mb-1" for="telefonoProveedor">Teléfono</label>
                 <input [(ngModel)]="stock.telefono" type="text" class="form-control" name="Telefono"
                   id="telefonoProveedor" placeholder="" readonly #Telefono="ngModel">
-                <small *ngIf="Telefono.invalid && Telefono.touched" class="form-text text-danger animated fadeIn">Campo obligatorio</small>
+                <small *ngIf="Telefono.invalid && Telefono.touched" class="form-text text-danger animated fadeIn">Campo
+                  obligatorio</small>
               </div>
 
               <div class="col-12 col-md-12 col-lg-5 mb-2">
                 <label class="font-weight-bold fw-semibold mb-1" for="direccionProveedor">Dirección</label>
                 <input [(ngModel)]="stock.direccion" type="text" class="form-control" name="Dirreccion"
                   id="direccionProveedor" placeholder="" readonly #Direccion="ngModel">
-                <small *ngIf="Direccion.invalid && Direccion.touched" class="form-text text-danger animated fadeIn">Campo obligatorio</small>
+                <small *ngIf="Direccion.invalid && Direccion.touched"
+                  class="form-text text-danger animated fadeIn">Campo obligatorio</small>
               </div>
             </div>
           </div>
@@ -190,14 +233,18 @@
           <div class="card-body p-2">
             <h4 class="mb-2" style="color: #003366;">4. Recepción inicial</h4>
             <div class="alert alert-info py-2 px-3 mb-2">
-              <p class="mb-1">La cantidad comprada determina el importe. <strong>Solo la cantidad recibida aumenta las existencias.</strong></p>
-              <p class="mb-0">Si aún no recibió mercancía, indique 0. Para otra compra del mismo artículo, use un folio interno diferente.</p>
+              <p class="mb-1">La cantidad comprada determina el importe. <strong>Solo la cantidad recibida aumenta las
+                  existencias.</strong></p>
+              <p class="mb-0">Si aún no recibió mercancía, indique 0. Para otra compra del mismo artículo, use un folio
+                interno diferente.</p>
             </div>
 
             <div class="row">
               <div class="col-12 col-md-6 col-xl-4 mb-2">
-                <label class="font-weight-bold fw-semibold mb-1" for="recibidaInicial">Cantidad recibida inicialmente</label>
-                <input id="recibidaInicial" name="cantidadRecibida" class="form-control" type="number" min="0" step="1" [max]="stock.cantidad" [(ngModel)]="stock.cantidad_recibida" required>             
+                <label class="font-weight-bold fw-semibold mb-1" for="recibidaInicial">Cantidad recibida
+                  inicialmente</label>
+                <input id="recibidaInicial" name="cantidadRecibida" class="form-control" type="number" min="0" step="1"
+                  [max]="stock.cantidad" [(ngModel)]="stock.cantidad_recibida" required>
                 <small>Use 0 si todavía no se ha recibido mercancía.</small>
               </div>
 
@@ -208,7 +255,8 @@
               </div>
 
               <div class="col-12 col-md-12 col-xl-4 mb-2">
-                <label class="font-weight-bold fw-semibold mb-1" for="referenciaInicial">Remisión o comprobante (opcional)</label>
+                <label class="font-weight-bold fw-semibold mb-1" for="referenciaInicial">Remisión o comprobante
+                  (opcional)</label>
                 <input id="referenciaInicial" name="referenciaInicial" class="form-control" maxlength="200"
                   [(ngModel)]="stock.referencia">
               </div>
@@ -216,7 +264,8 @@
 
             <div class="row">
               <div class="col-12 col-md-12 mb-2">
-                <label class="font-weight-bold fw-semibold mb-1" for="observacionesInicial">Observaciones de recepción</label>
+                <label class="font-weight-bold fw-semibold mb-1" for="observacionesInicial">Observaciones de
+                  recepción</label>
                 <textarea id="observacionesInicial" name="observacionesInicial" rows="2" class="form-control"
                   maxlength="2000" [(ngModel)]="stock.observaciones"></textarea>
               </div>
