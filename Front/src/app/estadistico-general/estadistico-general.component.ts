@@ -20,9 +20,9 @@ export class EstadisticoGeneralComponent implements OnInit, AfterViewInit, OnDes
   @ViewChild(DataTableDirective, { static: false })
   dtElement!: DataTableDirective;
 
-  
 
- transferencia: Transferencias = {
+
+  transferencia: Transferencias = {
     plantel: null,
     partida: null,
     idcosto: null,
@@ -54,7 +54,7 @@ export class EstadisticoGeneralComponent implements OnInit, AfterViewInit, OnDes
   mostrarBotonTransferir: boolean = false;
 
 
-plantelesFiltrados: any[] = [];
+  plantelesFiltrados: any[] = [];
   plantelesLista: any[] = [];
   busquedaPlantelDropdown: string = '';
   menuPlantelesAbierto: boolean = false;
@@ -119,7 +119,7 @@ plantelesFiltrados: any[] = [];
   }
 
   // Control para abrir o cerrar menús
- toggleMenuPlantel(): void {
+  toggleMenuPlantel(): void {
     this.menuPlantelesAbierto = !this.menuPlantelesAbierto;
   }
 
@@ -138,10 +138,10 @@ plantelesFiltrados: any[] = [];
   limpiarSeleccion(): void {
     this.opcionSeleccionado = 0;
     this.transferencia.plantel = null;
- 
+
 
     this.busquedaPlantelDropdown = '';
-  
+
 
     this.menuPlantelesAbierto = false;
 
@@ -164,9 +164,9 @@ plantelesFiltrados: any[] = [];
     this.TraerTotalDisponible();
   }
 
-getListaArticulosTransferir() {
+  getListaArticulosTransferir() {
     const folio = this.transferencia.consecutivo;
-    
+
     const plantelProtegido = this.transferencia.plantel;
     const partidaProtegida = this.transferencia.partida;
 
@@ -174,7 +174,7 @@ getListaArticulosTransferir() {
       .subscribe({
         next: (res: any) => {
           console.log("Datos recibidos del servidor:", res);
-          
+
           // Limpiamos cualquier número o guion sobrante que traiga el nombre desde la BD
           const listaLimpia = res ? res.map((art: any) => {
             let textoNombre = art.nom_articulo ? String(art.nom_articulo) : '';
@@ -188,7 +188,7 @@ getListaArticulosTransferir() {
           }) : [];
 
           this.articulosTransferir = [...listaLimpia];
-          
+
           this.transferencia.plantel = plantelProtegido;
           this.transferencia.partida = partidaProtegida;
 
@@ -363,7 +363,7 @@ getListaArticulosTransferir() {
       });
   }
 
-opcionSeleccionadaX() {
+  opcionSeleccionadaX() {
     // 1. Limpiamos por completo el producto actual y los stocks en cuanto se cambia de partida
     this.transferencia.idcosto = null;
     this.productoBuscado = '';
@@ -391,7 +391,7 @@ opcionSeleccionadaX() {
       });
   }
 
-traerPlanteles() {
+  traerPlanteles() {
     this.traer.http.get(`${this.API_URL}/traerPlanteles`)
       .subscribe((res: any) => {
         this.planteles = res;
@@ -428,7 +428,7 @@ traerPlanteles() {
     }
   }*/
 
-    TraerConsecutivo() {
+  TraerConsecutivo() {
     this.traer.http.get(`${this.API_URL}/traerConsecutivo`)
       .subscribe((res: any) => {
         this.transferencia.consecutivo = Number(res);
@@ -440,7 +440,7 @@ traerPlanteles() {
       });
   }
 
-agregarArticulo(form: NgForm) {
+  agregarArticulo(form: NgForm) {
     // Si no hay un idcosto seleccionado de la lista desplegable, se frena en seco
     if (!this.transferencia.idcosto) {
       Swal.fire({
@@ -449,8 +449,8 @@ agregarArticulo(form: NgForm) {
         icon: 'warning'
       });
       return;
-    } 
-    
+    }
+
     if (!Number.isInteger(Number(this.transferencia.cantidadTransferir))) {
       Swal.fire({
         title: 'Cantidad no válida',
@@ -476,8 +476,8 @@ agregarArticulo(form: NgForm) {
         icon: 'warning'
       });
       return;
-    } 
-    
+    }
+
     if (this.transferencia.cantidadTransferir <= 0) {
       Swal.fire({
         title: 'Operación no realizada',
@@ -490,9 +490,9 @@ agregarArticulo(form: NgForm) {
     // Enviamos al backend de forma segura
     this.traer.http.post(`${this.API_URL}/TransferirArticulosPlantel`, this.transferencia)
       .subscribe((res: any) => {
-     if (res === 'Add') {
+        if (res === 'Add') {
           Swal.fire('Ok', 'Artículo agregado a la lista', 'success');
-          
+
           this.getListaArticulosTransferir();
 
           // Limpieza total
@@ -509,7 +509,7 @@ agregarArticulo(form: NgForm) {
           form.controls['Producto']?.reset();
           form.controls['cantidadTransferir']?.reset();
           form.controls['cantidadEnStock']?.reset();
-          
+
           this.cdr.detectChanges();
         } else if (res === 'Duplicado') {
           Swal.fire('Artículo Duplicado', 'Este artículo ya fue agregado a la lista', 'warning');

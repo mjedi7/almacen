@@ -1246,7 +1246,7 @@ const recargarStock = async (req, res) => {
 
     const cantidad = parseInt(req.body.cantidad, 10);
     const fechaAd = req.body.fechaAd;
-    const folio = req.body.folio?.trim(); // Folio Interno -> compras.folio_compra
+    const folio = Number(req.body.folio); // Folio Interno tecleado -> compras.folio_interno (bigint)
     const folioFactura = req.body.folio_factura?.trim() || null; // Folio factura opcional -> compras.folio_factura
 
     const precioUnitario = parseFloat(
@@ -1312,7 +1312,7 @@ const recargarStock = async (req, res) => {
 
         // 4. Registrar compra guardando ambos folios en la tabla compras
         await client.query(
-            `INSERT INTO compras (id_costo, id_compra_reporte, total_articulos, fecha_compra, folio_compra, folio_factura, esactivo, id_partidas) 
+            `INSERT INTO compras (id_costo, id_compra_reporte, total_articulos, fecha_compra, folio_interno, folio_factura, esactivo, id_partidas) 
              VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
             [idCosto, idCompraReporte, cantidad, fechaAd, folio, folioFactura, true, idPartida]
         );

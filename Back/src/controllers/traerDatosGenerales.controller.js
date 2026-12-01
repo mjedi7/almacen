@@ -272,7 +272,7 @@ const traerPlanteles = async (req, res) => {
 const traerPlanteles2 = async (req, res) => {
   try {
     const response = await pool.query(`
-      SELECT id, codigo, descripcion
+      SELECT id, codigo, claveplantel, descripcion
       FROM centro_trabajo
     `);
 
@@ -737,10 +737,15 @@ const getTodosUsuarios = async(req, res) => {
             nombre,
             clave_area,
             nombre_completo as nombrearea,
+            usuarios.centro_trabajo,
+            usuarios.id_departamento,
+            ct.descripcion as adscripcion,
             usuarios.esactivo as activo
         from usuarios
         inner join cat_direccion_area
             on usuarios.clave_area = cast(cat_direccion_area.clave as integer)
+        left join centro_trabajo ct
+            on ct.id = usuarios.centro_trabajo
         order by id_usuario
     `);
 
