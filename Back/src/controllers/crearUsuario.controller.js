@@ -8,173 +8,96 @@ const pool = new Pool({
   port: Number(process.env.PORT_BD || 5432),
 });
 
-/*class CrearUsuarioController {
-  async crearUsuario(req, res) {
-    try {
-      const {
-        nombre,
-        usuario,
-        numempleado,
-        password,
-        id_tipo_usuario,
-        clave_area,
-        id_departamento,
-        esactivo,
-      } = req.body || {};
-
-      if (
-        !nombre ||
-        !usuario ||
-        !numempleado ||
-        !password ||
-        !id_tipo_usuario ||
-        !clave_area ||
-        !id_departamento ||
-        esactivo === undefined
-      ) {
-        return res.status(400).json({
-          ok: false,
-          msg: 'Todos los campos son obligatorios',
-          data: [],
-        });
-      }
-
-      const query = `
-        INSERT INTO usuarios (
-          nombre,
-          usuario,
-          numempleado,
-          password,
-          id_tipo_usuario,
-          clave_area,
-          id_departamento,
-          esactivo
-        )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-        RETURNING id, nombre, usuario, numempleado, id_tipo_usuario, clave_area, id_departamento, esactivo
-      `;
-
-      const valores = [
-        nombre,
-        usuario,
-        numempleado,
-        password,
-        id_tipo_usuario,
-        clave_area,
-        id_departamento,
-        esactivo,
-      ];
-
-      const resultado = await pool.query(query, valores);
-      const nuevoUsuario = resultado.rows[0];
-
-      return res.status(201).json({
-        ok: true,
-        msg: `Usuario creado correctamente: ${nuevoUsuario.usuario}`,
-        data: nuevoUsuario,
-      });
-    } catch (error) {
-      console.error('Error al crear usuario:', error);
-
-      if (error.code === '23505') {
-        return res.status(409).json({
-          ok: false,
-          msg: 'El usuario o número de empleado ya existe',
-          data: [],
-        });
-      }
-
-      return res.status(500).json({
-        ok: false,
-        msg: 'Error interno al crear el usuario',
-        data: [],
-      });
-    }
-  }
-}*/
-
 const crearUsuarioController = async (req, res) => {
+  try {
+    const {
+      nombre,
+      usuario,
+      numempleado,
+      password,
+      id_tipo_usuario,
+      clave_area,
+      id_departamento,
+      esactivo,
+    } = req.body || {};
 
-     try {
-      const {
-        nombre,
-        usuario,
-        numempleado,
-        password,
-        id_tipo_usuario,
-        clave_area,
-        id_departamento,
-        esactivo,
-      } = req.body || {};
+    // Normaliza usuario para garantizar formato "<prefijo>@cecytev" sin duplicarlo
+    const rawUsuario = typeof usuario === 'string' ? usuario.trim().toLowerCase() : '';
+    const prefijoUsuario = rawUsuario.includes('@')
+      ? rawUsuario.split('@')[0].trim()
+      : rawUsuario;
+    const usuarioNormalizado = prefijoUsuario ? `${prefijoUsuario}@cecytev` : '';
 
-      if (
-        !nombre ||
-        !usuario ||
-        !numempleado ||
-        !password ||
-        !id_tipo_usuario ||
-        !clave_area ||
-        !id_departamento ||
-        esactivo === undefined
-      ) {
-        return res.status(400).json({
-          ok: false,
-          msg: 'Todos los campos son obligatorios',
-          data: [],
-        });
-      }
-
-      const query = `
-        INSERT INTO usuarios (
-          nombre,
-          usuario,
-          numempleado,
-          password,
-          id_tipo_usuario,
-          clave_area,
-          id_departamento,
-          esactivo
-        )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-        RETURNING id, nombre, usuario, numempleado, id_tipo_usuario, clave_area, id_departamento, esactivo
-      `;
-
-      const valores = [
-        nombre,
-        usuario,
-        numempleado,
-        password,
-        id_tipo_usuario,
-        clave_area,
-        id_departamento,
-        esactivo,
-      ];
-
-      const resultado = await pool.query(query, valores);
-      const nuevoUsuario = resultado.rows[0];
-
-      return res.status(201).json({
-        ok: true,
-        msg: `Usuario creado correctamente: ${nuevoUsuario.usuario}`,
-        data: nuevoUsuario,
-      });
-    } catch (error) {
-      console.error('Error al crear usuario:', error);
-
-      if (error.code === '23505') {
-        return res.status(409).json({
-          ok: false,
-          msg: 'El usuario o número de empleado ya existe',
-          data: [],
-        });
-      }
-
-      return res.status(500).json({
+    if (
+      !nombre ||
+      !usuarioNormalizado ||
+      !numempleado ||
+      !password ||
+      id_tipo_usuario === undefined ||
+      id_tipo_usuario === null ||
+      id_tipo_usuario === '' ||
+      !clave_area ||
+      !id_departamento ||
+      esactivo === undefined
+    ) {
+      return res.status(400).json({
         ok: false,
-        msg: 'Error interno al crear el usuario',
+        msg: 'Todos los campos son obligatorios',
         data: [],
       });
     }
-  }
 
-module.exports = {crearUsuarioController};
+    const query = `
+      INSERT INTO usuarios (
+        nombre,
+        usuario,
+        numempleado,
+        password,
+        id_tipo_usuario,
+        clave_area,
+        id_departamento,
+        esactivo
+      )
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+      RETURNING id, nombre, usuario, numempleado, id_tipo_usuario, clave_area, id_departamento, esactivo
+    `;
+
+    const valores = [
+      nombre.trim(),
+      usuarioNormalizado,
+      String(numempleado).trim(),
+      password,
+      Number(id_tipo_usuario),
+      clave_area.trim(),
+      Number(id_departamento),
+      esactivo,
+    ];
+
+    const resultado = await pool.query(query, valores);
+    const nuevoUsuario = resultado.rows[0];
+
+    return res.status(201).json({
+      ok: true,
+      msg: `Usuario creado correctamente: ${nuevoUsuario.usuario}`,
+      data: nuevoUsuario,
+    });
+  } catch (error) {
+    console.error('Error al crear usuario:', error);
+
+    if (error.code === '23505') {
+      return res.status(409).json({
+        ok: false,
+        msg: 'El usuario o número de empleado ya existe',
+        data: [],
+      });
+    }
+
+    return res.status(500).json({
+      ok: false,
+      msg: 'Error interno al crear el usuario',
+      data: [],
+    });
+  }
+};
+
+module.exports = { crearUsuarioController };
