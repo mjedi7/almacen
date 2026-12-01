@@ -9,11 +9,11 @@ const pool = new Pool({
   port: process.env.PORT_BD
 });
 
-// Formatea fecha YYYY-MM-DD -> DD/MM/YYYY para el título
+// Formatea fecha YYYY-MM-DD -> DD/MM/AA (6 dígitos)
 const fechaTexto = (iso) => {
   if (!iso) return '';
-  const [y, m, d] = iso.split('-');
-  return `${d}/${m}/${y}`;
+  const [y, m, d] = iso.slice(0, 10).split('-');
+  return `${d}/${m}/${y.slice(-2)}`;
 };
 
 // Formato de moneda es-MX con 2 decimales

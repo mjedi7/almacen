@@ -16,8 +16,8 @@ const MESES = [
 
 const formatearFecha = (fecha) => {
   if (!fecha) return '';
-  const [anio, mes, dia] = fecha.split('-');
-  return `${dia}-${mes}-${anio}`;
+  const [anio, mes, dia] = fecha.slice(0, 10).split('-');
+  return `${dia}/${mes}/${anio.slice(-2)}`;
 };
 
 const formatearMoneda = (valor) => {
