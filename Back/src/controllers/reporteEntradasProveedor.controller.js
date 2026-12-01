@@ -9,10 +9,25 @@ const pool = new Pool({
   port: process.env.PORT_BD
 });
 
+// Convierte 'YYYY-MM-DD' o Date a 'DD/MM/AA' (6 dígitos)
 const formatearFecha = (fecha) => {
   if (!fecha) return '';
-  const [anio, mes, dia] = fecha.split('-');
-  return `${dia}-${mes}-${anio}`;
+
+  if (typeof fecha === 'string') {
+    const soloFecha = fecha.trim().slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(soloFecha)) {
+      const [anio, mes, dia] = soloFecha.split('-');
+      return `${dia}/${mes}/${anio.slice(-2)}`;
+    }
+  }
+
+  const d = new Date(fecha);
+  if (isNaN(d.getTime())) return String(fecha);
+
+  const dia = String(d.getUTCDate()).padStart(2, '0');
+  const mes = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const anioCorto = String(d.getUTCFullYear()).slice(-2);
+  return `${dia}/${mes}/${anioCorto}`;
 };
 
 const formatearMoneda = (valor) => {
@@ -54,6 +69,7 @@ const generarReporteEntradasProveedor = async (req, res) => {
 
     const esCompra = req.body.modo === 'compras';
 
+<<<<<<< HEAD
     const consulta = esCompra ? `
       SELECT
         m.folio_transferencia AS folio_factura,
@@ -79,6 +95,9 @@ const generarReporteEntradasProveedor = async (req, res) => {
         AND c.id_proveedor = $3
       ORDER BY m.folio_transferencia
     ` : `
+=======
+    const consulta = `
+>>>>>>> julia
       SELECT
         m.folio_transferencia AS folio_factura,
         c.id_proveedor AS id_proveedor,
@@ -140,6 +159,7 @@ const generarReporteEntradasProveedor = async (req, res) => {
       { importe: 0, impuesto: 0, total: 0 }
     );
 
+<<<<<<< HEAD
     const registros = resultadoCompras.rows.map((registro) => {
       const anioCompra = registro.anio_compra
         ? String(registro.anio_compra)
@@ -161,6 +181,19 @@ const generarReporteEntradasProveedor = async (req, res) => {
         total: formatearMoneda(registro.total)
       };
     });
+=======
+    const registros = resultadoCompras.rows.map((registro) => ({
+      folioFactura: registro.folio_factura || '',
+      proveedor: registro.razon_social,
+      articulo: registro.descripcion_articulo,
+      concepto: registro.descripcion_articulo,
+      descripcion: registro.descripcion_articulo,
+      fechaCompra: formatearFecha(registro.fecha_compra),
+      importe: formatearMoneda(registro.importe),
+      impuesto: formatearMoneda(registro.impuesto),
+      total: formatearMoneda(registro.total)
+    }));
+>>>>>>> julia
 
     const datosPlantilla = {
       usuario: usuario || 'USUARIO NO IDENTIFICADO',
