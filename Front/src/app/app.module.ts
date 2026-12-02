@@ -38,7 +38,7 @@ import { RegistrarProveedorComponent } from './registrar-proveedor/registrar-pro
 import { EncargadosPlantelComponent } from './encargados-plantel/encargados-plantel.component';
 import { ReporteResumenAlmacenComponent } from './app/reporte-resumen-almacen/reporte-resumen-almacen/reporte-resumen-almacen.component';
 import { ReporteExistenciasSaldosComponent } from './reporte-existencias-saldos/reporte-existencias-saldos.component';
-
+import { CrearUsuarioComponent } from './crear-usuario/crear-usuario.component';
 
 @NgModule({
   declarations: [
@@ -65,7 +65,8 @@ import { ReporteExistenciasSaldosComponent } from './reporte-existencias-saldos/
     RegistrarProveedorComponent,
     EncargadosPlantelComponent,
     ReporteResumenAlmacenComponent,
-    ReporteExistenciasSaldosComponent
+    ReporteExistenciasSaldosComponent,
+    CrearUsuarioComponent
   ],
   imports: [
     BrowserModule,
