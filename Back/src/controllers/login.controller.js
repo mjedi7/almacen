@@ -86,6 +86,37 @@ const actualizarPassword = async(req, res) => {
 
 };
 
+const actualizarUsuario = async(req, res) => {
+    const id_usuario = req.params.id_usuario;
+    const { centro_trabajo, password } = req.body;
+
+    const centroTrabajo = Number(centro_trabajo);
+
+    if (centro_trabajo === null || centro_trabajo === undefined || centro_trabajo === '' || !Number.isInteger(centroTrabajo)) {
+        res.json("NoActualizado");
+        return;
+    }
+
+    const usuarioRegistrado = await pool.query('SELECT id_usuario FROM usuarios WHERE id_usuario = $1;', [id_usuario]);
+
+    if (usuarioRegistrado.rowCount > 0) {
+        console.log("Existe");
+
+        if (password) {
+            let passwordEncriptado = await bcryptjs.hash(password, 8);
+            await pool.query('update usuarios set centro_trabajo=$1, password=$2 where id_usuario=$3', [centroTrabajo, passwordEncriptado, id_usuario]);
+        } else {
+            await pool.query('update usuarios set centro_trabajo=$1 where id_usuario=$2', [centroTrabajo, id_usuario]);
+        }
+
+        res.json("Actualizado");
+    } else {
+        res.json("NoAgregado");
+        console.log("No Existe");
+    }
+
+};
+
 
 const agregarUsuario = async(req, res) => {
 
@@ -139,6 +170,7 @@ const agregarUsuario = async(req, res) => {
 module.exports = {
     getUserById,
     actualizarPassword,
-    agregarUsuario
+    agregarUsuario,
+    actualizarUsuario
 
 };

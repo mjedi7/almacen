@@ -19,6 +19,7 @@
                 <th style="text-align:center;width:80px">Usuario</th>
                 <th style="text-align:center;width: 250px;">Nombre</th>
                 <th style="text-align:center;width: 150px;">Área</th>
+                <th style="text-align:center;width: 200px;">Adscripción</th>
                 <th style="text-align:center;width: 150px;">Activo</th>
                 <th style="text-align:center;width: 180px;">Acciones</th>
    
@@ -31,9 +32,10 @@
                 <td style="text-align:center;">{{ usuario.usuario}}</td>
                 <td style="text-align:center;">{{ usuario.nombre}}</td>
                 <td style="text-align:center;">{{ usuario.nombrearea}}</td>
+                <td style="text-align:center;">{{ usuario.adscripcion }}</td>
                 <td style="text-align:center;">{{ usuario.activo ? 'Si' : 'No'}}</td>
                 <td style="text-align:center;">
-                <button type="button" class="btn btn-warning btn-sm" (click)="seleccionarUsuario(usuario, cambioPasswordModal)">Cambiar contraseña</button></td>                
+                <button type="button" class="btn btn-warning btn-sm" (click)="seleccionarUsuario(usuario, editarUsuarioModal)">Editar usuario</button></td>                
             </tr>
         </tbody>
     </table>
@@ -108,12 +110,12 @@
     </div>
   </div>
 
-  <!-- Modal Cambiar contraseña -->
-<ng-template #cambioPasswordModal let-modal>
+  <!-- Modal Editar Usuario -->
+<ng-template #editarUsuarioModal let-modal>
 
     <div class="modal-header">
         <h5 class="modal-title">
-            Cambiar contraseña
+            Editar Usuario
         </h5>
 
         <button
@@ -155,7 +157,29 @@
 
         <div class="form-group">
 
-            <label>Nueva contraseña</label>
+            <label>Adscripción</label>
+
+            <select
+                [(ngModel)]="centroTrabajoSeleccionado"
+                class="form-control"
+                name="centroTrabajo">
+                <option [ngValue]="null" disabled>Seleccionar...</option>
+                <optgroup label="Planteles">
+                    <option *ngFor="let c of planteles" [ngValue]="c.id">{{ c.descripcion }}</option>
+                </optgroup>
+                <optgroup label="Direcciones">
+                    <option *ngFor="let c of direcciones" [ngValue]="c.id">{{ c.descripcion }}</option>
+                </optgroup>
+                <optgroup label="Departamentos">
+                    <option *ngFor="let c of departamentos" [ngValue]="c.id">{{ c.descripcion }}</option>
+                </optgroup>
+            </select>
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Nueva contraseña (opcional)</label>
 
             <input
                 [(ngModel)]="nuevaPassword"
@@ -195,9 +219,9 @@
         <button
             type="button"
             class="btn btn-success"
-            (click)="cambiarPassword()">
+            (click)="guardarCambios()">
 
-            Actualizar contraseña
+            Guardar cambios
 
         </button>
 

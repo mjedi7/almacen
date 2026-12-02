@@ -103,8 +103,10 @@ app.use('/articulos', require('./routes/articulos'));
 app.use('/partidas', require('./routes/partidas'));
 app.use('/unidad-medida', require('./routes/unidad_medida'));
 app.use('/proveedores', require('./routes/proveedores'));
+app.use( require('./routes/crearUsuario.js'));
 
 // 2. RUTAS SIN PREFIJO
+app.use(require('./routes/crearUsuario'));
 app.use(require('./routes/routes.login'));
 app.use(require('./routes/traerDatosGenerales'));
 //app.use(require('./routes/generarDocumento'));
@@ -112,7 +114,7 @@ app.use(require('./routes/generarDocumentoRespuesta'));
 app.use(require('./routes/requisiciones'));
 app.use(require('./routes/subirDocumentos'));
 app.use(require('./routes/generarReportes')); 
-app.use(require('./routes/index')); // index siempre al final de las rutas
+
 
 app.listen(port, '0.0.0.0', () => {
   console.log('Server on port ' + port);

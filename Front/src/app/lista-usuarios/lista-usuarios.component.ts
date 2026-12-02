@@ -40,11 +40,19 @@ export class ListaUsuariosComponent implements OnInit {
     nuevaPassword: string = '';
     confirmarPassword: string = '';
 
+    centrosTrabajo: any = [];
+    planteles: any = [];
+    direcciones: any = [];
+    departamentos: any = [];
+    centroTrabajoSeleccionado: number | null = null;
+
+
   constructor(private traer:TraerDatosService,private moda:NgbModal) { }
 
   ngOnInit(): void {
 
     this.traerListaUsuarios();
+    this.traerCentrosTrabajo();
   }
 
 
@@ -97,6 +105,25 @@ try{
 
  }
 
+ traerCentrosTrabajo(){
+
+   this.traer.http.get(this.API_URL + `/traerPlanteles`)
+   .subscribe((res:any)=>{
+
+     const centros = res || [];
+     this.centrosTrabajo = centros;
+
+     // Dirección primero: Dirección General trae claveplantel 30ATC0001D
+     this.direcciones = centros.filter((c:any) => (c.descripcion || '').startsWith('Dirección'));
+     this.planteles = centros.filter((c:any) => (c.claveplantel || '').startsWith('30ETC'));
+     this.departamentos = centros.filter((c:any) => !(c.descripcion || '').startsWith('Dirección') && !(c.claveplantel || '').startsWith('30ETC'));
+
+   },(err : HttpErrorResponse)=>{
+     console.log(err);
+   });
+
+ }
+
  AgregarUsuario(){
 
    this.traer.http.post(this.API_URL+`/AgregarUsuario`,this.nuevo_usuario).subscribe((res)=>{
@@ -122,19 +149,20 @@ try{
             
  }
 
-cambiarPassword() {
+guardarCambios() {
 
-  if (!this.nuevaPassword || !this.confirmarPassword) {
+  if (this.centroTrabajoSeleccionado == null) {
 
     Swal.fire({
       icon: 'warning',
-      text: 'Debe ingresar y confirmar la nueva contraseña'
+      text: 'Debe seleccionar la adscripción del usuario'
     });
 
     return;
   }
 
-  if (this.nuevaPassword !== this.confirmarPassword) {
+  // La contraseña es opcional: solo se cambia si se escriben los dos campos
+  if ((this.nuevaPassword || this.confirmarPassword) && this.nuevaPassword !== this.confirmarPassword) {
 
     Swal.fire({
       icon: 'warning',
@@ -144,28 +172,38 @@ cambiarPassword() {
     return;
   }
 
+  const body: any = { centro_trabajo: this.centroTrabajoSeleccionado };
+
+  if (this.nuevaPassword) {
+    body.password = this.nuevaPassword;
+  }
+
   this.traer.http.put(
-    this.API_URL + `/actualizar/${this.usuarioSeleccionado.usuario}/${this.nuevaPassword}`,
-    {}
+    this.API_URL + `/actualizarUsuario/${this.usuarioSeleccionado.id_usuario}`,
+    body
   ).subscribe((res) => {
 
     if (res === 'Actualizado') {
 
       Swal.fire({
         icon: 'success',
-        title: 'Contraseña actualizada',
-        text: 'La contraseña del usuario fue actualizada correctamente'
+        title: 'Usuario actualizado',
+        text: 'La adscripción del usuario fue actualizada correctamente'
       });
 
       this.nuevaPassword = '';
       this.confirmarPassword = '';
+      this.centroTrabajoSeleccionado = null;
       this.usuarioSeleccionado = null;
+
+      this.moda.dismissAll();
+      this.traerListaUsuarios();
 
     } else {
 
       Swal.fire({
         icon: 'error',
-        text: 'No se pudo actualizar la contraseña'
+        text: 'No se pudo actualizar el usuario'
       });
 
     }
@@ -176,7 +214,7 @@ cambiarPassword() {
 
     Swal.fire({
       icon: 'error',
-      text: 'Ocurrió un error al actualizar la contraseña'
+      text: 'Ocurrió un error al actualizar el usuario'
     });
 
   });
@@ -189,8 +227,12 @@ seleccionarUsuario(usuario: any, modal: any) {
   this.nuevaPassword = '';
   this.confirmarPassword = '';
 
+  // centro_trabajo llega como texto (numeric de Postgres): normalizar a número
+  this.centroTrabajoSeleccionado = (usuario.centro_trabajo !== null && usuario.centro_trabajo !== undefined && usuario.centro_trabajo !== '')
+    ? Number(usuario.centro_trabajo)
+    : null;
+
   this.moda.open(modal);
 }
 
 }
-
