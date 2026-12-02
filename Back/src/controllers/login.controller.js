@@ -17,11 +17,27 @@ const getUserById = async(req, res) => {
     console.log(email);
     console.log(password);
     //  try {
-    const response2 = await pool.query("select numempleado,usuario,usuarios.esactivo,nombre,usuarios.clave_area,usuarios.centro_trabajo,cat_direccion_area.nombre_completo,password,id_departamento,centro_trabajo_login.nombre_completo as nom_departamento,id_tipo_usuario " +
-                                        "from usuarios "+
-                                        "inner join cat_direccion_area on usuarios.clave_area=cast(cat_direccion_area.clave as integer) "+
-                                        "inner join centro_trabajo_login on usuarios.id_departamento=id_centrotrabajo " +
-                                        "WHERE usuarios.usuario = $1", [email]);
+const response2 = await pool.query(
+  `SELECT
+     numempleado,
+     usuario,
+     usuarios.esactivo,
+     nombre,
+     usuarios.clave_area,
+     usuarios.centro_trabajo,
+     cat_direccion_area.nombre_completo,
+     password,
+     id_departamento,
+     centro_trabajo_login.nombre_completo AS nom_departamento,
+     id_tipo_usuario
+   FROM usuarios
+   INNER JOIN cat_direccion_area
+     ON usuarios.clave_area::text = cat_direccion_area.clave::text
+   INNER JOIN centro_trabajo_login
+     ON usuarios.id_departamento::text = centro_trabajo_login.id_centrotrabajo::text
+   WHERE usuarios.usuario = $1`,
+  [email]
+);
 
     if (response2.rowCount > 0) {
 
