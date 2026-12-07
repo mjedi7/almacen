@@ -13,4 +13,5 @@ router.get('/areas', obtenerAreasController);
 router.get('/departamentos/:claveArea', obtenerDepartamentosPorAreaController);
 router.get('/catalogos-usuario', obtenerCatalogosUsuarioController);
 
+
 module.exports = router;

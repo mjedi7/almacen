@@ -10,60 +10,89 @@ const pool = new Pool({
     port: process.env.PORT_BD
 });
 
-const getUserById = async(req, res) => {
-    const email = req.params.email;
-    const password = req.params.password;
+const getUserById = async (req, res) => {
+  try {
+    const rawEmail = String(req.params.email || '').trim().toLowerCase();
+    const email = rawEmail.includes('@')
+      ? rawEmail
+      : (rawEmail ? `${rawEmail}@cecytev` : '');
+    const password = String(req.params.password || '');
 
-    console.log(email);
-    console.log(password);
-    //  try {
-const response2 = await pool.query(
-  `SELECT
-     numempleado,
-     usuario,
-     usuarios.esactivo,
-     nombre,
-     usuarios.clave_area,
-     usuarios.centro_trabajo,
-     cat_direccion_area.nombre_completo,
-     password,
-     id_departamento,
-     centro_trabajo_login.nombre_completo AS nom_departamento,
-     id_tipo_usuario
-   FROM usuarios
-   INNER JOIN cat_direccion_area
-     ON usuarios.clave_area::text = cat_direccion_area.clave::text
-   INNER JOIN centro_trabajo_login
-     ON usuarios.id_departamento::text = centro_trabajo_login.id_centrotrabajo::text
-   WHERE usuarios.usuario = $1`,
-  [email]
-);
+    const response2 = await pool.query(
+      `SELECT
+         usuarios.numempleado,
+         usuarios.usuario,
+         usuarios.esactivo,
+         usuarios.nombre,
+         usuarios.clave_area,
+         usuarios.centro_trabajo,
+         cat_direccion_area.nombre_completo,
+         usuarios.password,
+         usuarios.id_departamento,
+         centro_trabajo_login.nombre_completo AS nom_departamento,
+         usuarios.id_tipo_usuario
+       FROM usuarios
+       LEFT JOIN cat_direccion_area
+         ON usuarios.clave_area::text = cat_direccion_area.clave::text
+       LEFT JOIN centro_trabajo_login
+         ON usuarios.id_departamento::text = centro_trabajo_login.id_centrotrabajo::text
+       WHERE LOWER(TRIM(usuarios.usuario)) = $1
+       LIMIT 1`,
+      [email]
+    );
 
-    if (response2.rowCount > 0) {
-
-        var compare = bcryptjs.compareSync(password, response2.rows[0].password);
-
-        let nombre = response2.rows[0].nombre;
-        let correop = response2.rows[0].usuario;
-        let numemp = response2.rows[0].numempleado;
-        let area = response2.rows[0].clave_area;
-        let nombreArea = response2.rows[0].nombre_completo;
-        let nom_departamento = response2.rows[0].nom_departamento;
-        let id_departamento=response2.rows[0].id_departamento; 
-        let tipo_usuario=response2.rows[0].id_tipo_usuario;
-        let centro_trabajo=response2.rows[0].centro_trabajo;
-
-        if (compare) { 
-            jwt.sign({ email }, process.env.LLAVE, { expiresIn: "12h" }, (err, token) => {
-                res.status(200).json({ token, nombre, numemp, correop,area,nombreArea,nom_departamento, id_departamento,tipo_usuario, centro_trabajo });
-            });
-
-        } else {
-            res.json("NoEncontrado");  
-        }
-    } else {
-        res.json("NoEncontrado");
+    if (response2.rowCount === 0) {
+      return res.json('NoEncontrado');
     }
+
+    const userRow = response2.rows[0];
+
+    if (userRow.esactivo === false) {
+      return res.status(403).json({ ok: false, msg: 'Usuario inactivo' });
+    }
+
+    const storedPassword = String(userRow.password || '');
+    const esHashBcrypt = /^\$2[aby]\$\d{2}\$/.test(storedPassword);
+    const compare = esHashBcrypt
+      ? bcryptjs.compareSync(password, storedPassword)
+      : password === storedPassword;
+
+    if (!compare) {
+      return res.json('NoEncontrado');
+    }
+
+    const nombre = userRow.nombre;
+    const correop = userRow.usuario;
+    const numemp = userRow.numempleado;
+    const area = userRow.clave_area;
+    const nombreArea = userRow.nombre_completo;
+    const nom_departamento = userRow.nom_departamento;
+    const id_departamento = userRow.id_departamento;
+    const tipo_usuario = userRow.id_tipo_usuario;
+    const centro_trabajo = userRow.centro_trabajo;
+
+    jwt.sign({ email: correop }, process.env.LLAVE, { expiresIn: '12h' }, (err, token) => {
+      if (err) {
+        console.error('Error al firmar token:', err);
+        return res.status(500).json({ ok: false, msg: 'Error al generar sesión' });
+      }
+      return res.status(200).json({
+        token,
+        nombre,
+        numemp,
+        correop,
+        area,
+        nombreArea,
+        nom_departamento,
+        id_departamento,
+        tipo_usuario,
+        centro_trabajo,
+      });
+    });
+  } catch (error) {
+    console.error('Error en getUserById:', error);
+    return res.status(500).json({ ok: false, msg: 'Error interno en login' });
+  }
 };
 
 
