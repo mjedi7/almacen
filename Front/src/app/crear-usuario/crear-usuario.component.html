@@ -19,8 +19,11 @@
 
             <div class="col-12 col-md-6 mb-3">
               <label class="font-weight-bold fw-semibold mb-1" for="usuario">Usuario</label>
-              <input id="usuario" name="usuario" type="text" class="form-control"
-                [(ngModel)]="formData.usuario" required #usuario="ngModel" placeholder="Ej. jperez">
+              <div class="input-group">
+                <input id="usuario" name="usuario" type="text" class="form-control"
+                  [(ngModel)]="formData.usuario" required #usuario="ngModel" placeholder="Ej. jperez">
+                <span class="input-group-text">@cecytev</span>
+              </div>
               <small *ngIf="usuario.invalid && usuario.touched" class="text-danger">Campo obligatorio</small>
             </div>
 
@@ -41,27 +44,76 @@
             </div>
 
             <div class="col-12 col-md-4 mb-3">
-              <label class="font-weight-bold fw-semibold mb-1" for="clave_area">Clave de área</label>
-              <input id="clave_area" name="clave_area" type="text" class="form-control"
-                [(ngModel)]="formData.clave_area" required #claveArea="ngModel" placeholder="Ej. ADM-01">
-              <small *ngIf="claveArea.invalid && claveArea.touched" class="text-danger">Campo obligatorio</small>
-            </div>
-
-            <div class="col-12 col-md-4 mb-3">
-              <label class="font-weight-bold fw-semibold mb-1" for="id_tipo_usuario">ID Tipo de usuario</label>
-              <input id="id_tipo_usuario" name="id_tipo_usuario" type="number" class="form-control"
-                [(ngModel)]="formData.id_tipo_usuario" required #idTipoUsuario="ngModel" placeholder="Ej. 1">
+              <label class="font-weight-bold fw-semibold mb-1" for="id_tipo_usuario">Tipo de usuario (permisos)</label>
+              <select id="id_tipo_usuario" name="id_tipo_usuario" class="form-control"
+                [(ngModel)]="formData.id_tipo_usuario" required #idTipoUsuario="ngModel">
+                <option value="">Selecciona un tipo de usuario</option>
+                <option *ngFor="let tipo of tiposUsuario" [value]="tipo.id_tipo_usuario">
+                  {{ tipo.nombre }}
+                </option>
+              </select>
               <small *ngIf="idTipoUsuario.invalid && idTipoUsuario.touched" class="text-danger">Campo obligatorio</small>
             </div>
 
-            <div class="col-12 col-md-4 mb-3">
-              <label class="font-weight-bold fw-semibold mb-1" for="id_departamento">ID Departamento</label>
-              <input id="id_departamento" name="id_departamento" type="number" class="form-control"
-                [(ngModel)]="formData.id_departamento" required #idDepartamento="ngModel" placeholder="Ej. 2">
+            <div class="col-12 col-md-6 mb-3">
+              <label class="font-weight-bold fw-semibold mb-1" for="clave_area">Área</label>
+              <select id="clave_area" name="clave_area" class="form-control"
+                [(ngModel)]="formData.clave_area" (change)="onAreaChange()"
+                [disabled]="cargandoAreas" required #claveArea="ngModel">
+                <option value="">
+                  {{ cargandoAreas ? 'Cargando áreas…' : 'Selecciona un área' }}
+                </option>
+                <option *ngFor="let area of areas" [value]="area.clave_area">
+                  {{ area.nombre }} ({{ area.clave_area }})
+                </option>
+              </select>
+              <small *ngIf="claveArea.invalid && claveArea.touched" class="text-danger">Campo obligatorio</small>
+            </div>
+
+            <div class="col-12 col-md-6 mb-3">
+              <label class="font-weight-bold fw-semibold mb-1" for="id_departamento">Departamento</label>
+              <select id="id_departamento" name="id_departamento" class="form-control"
+                [(ngModel)]="formData.id_departamento"
+                [disabled]="!formData.clave_area || cargandoDepartamentos" required #idDepartamento="ngModel">
+                <option value="">
+                  {{
+                    !formData.clave_area
+                      ? 'Primero selecciona un área'
+                      : (cargandoDepartamentos ? 'Cargando departamentos…' : 'Selecciona un departamento')
+                  }}
+                </option>
+                <option *ngFor="let depto of departamentosFiltrados" [value]="depto.id_departamento">
+                  {{ depto.nombre }}
+                </option>
+              </select>
               <small *ngIf="idDepartamento.invalid && idDepartamento.touched" class="text-danger">Campo obligatorio</small>
             </div>
 
-            <div class="col-12 col-md-4 mb-3 d-flex align-items-end">
+            <div class="col-12 col-md-6 mb-3">
+              <label class="font-weight-bold fw-semibold mb-1" for="centro_trabajo">Centro de trabajo</label>
+              <select id="centro_trabajo" name="centro_trabajo" class="form-control"
+                [(ngModel)]="formData.centro_trabajo" required #centroTrabajo="ngModel">
+                <option value="">Selecciona un centro de trabajo</option>
+                <option *ngFor="let ct of centrosTrabajo"
+                  [value]="ct.centro_trabajo ?? ct.id_centro_trabajo ?? ct.id ?? ct.codigo">
+                  {{ ct.descripcon || ct.descripcion }}
+                </option>
+              </select>
+              <small *ngIf="centroTrabajo.invalid && centroTrabajo.touched" class="text-danger">Campo obligatorio</small>
+            </div>
+
+            <div class="col-12 col-md-6 mb-3" *ngIf="cargos.length > 0">
+              <label class="font-weight-bold fw-semibold mb-1" for="id_cargo">Cargo / Puesto</label>
+              <select id="id_cargo" name="id_cargo" class="form-control"
+                [(ngModel)]="formData.id_cargo" #idCargo="ngModel">
+                <option value="">Sin cargo asignado / Opcional</option>
+                <option *ngFor="let cargo of cargos" [value]="cargo.id_cargo">
+                  {{ cargo.nombre }}
+                </option>
+              </select>
+            </div>
+
+            <div class="col-12 col-md-6 mb-3 d-flex align-items-end">
               <div class="form-check mb-2">
                 <input id="esactivo" name="esactivo" type="checkbox" class="form-check-input"
                   [(ngModel)]="formData.esactivo">
