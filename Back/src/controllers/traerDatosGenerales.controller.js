@@ -719,7 +719,7 @@ const getUsuarios = async(req, res) => {
     const response = await pool.query(
         "select id_usuario,numempleado,usuario,nombre,clave_area,nombre_completo as nombrearea,usuarios.esactivo as activo " +
         "from usuarios " +
-        "inner join cat_direccion_area on usuarios.clave_area=cast(cat_direccion_area.clave as integer) " +
+        "inner join cat_direccion_area on usuarios.clave_area = cat_direccion_area.clave " +
         "where centro_trabajo=" + centro_trabajo
     );
 
@@ -743,7 +743,7 @@ const getTodosUsuarios = async(req, res) => {
             usuarios.esactivo as activo
         from usuarios
         inner join cat_direccion_area
-            on usuarios.clave_area = cast(cat_direccion_area.clave as integer)
+            on usuarios.clave_area = cat_direccion_area.clave
         left join centro_trabajo ct
             on ct.id = usuarios.centro_trabajo
         order by id_usuario
