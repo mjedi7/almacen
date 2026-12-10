@@ -221,6 +221,33 @@
                     </ul>
                 </li>
 
+
+                <!-- PRUEBA DE TABLAS -->
+                
+                <ng-container *ngIf="muestraPruebaTablas">
+                    <li *ngFor="let item11 of menuItems11">
+                        <a class="has-arrow waves-effect waves-dark" href="#" aria-expanded="false"
+                            style="text-decoration: none; background-color: transparent; color: #FFFFFF;">
+                            <i [class]="item11.icono || 'mdi mdi-gauge'" style="color: #FFFFFF;"></i>
+                            <span class="hide-menu" style="color: #FFFFFF;">
+                                {{ item11.titulo }}
+                                <span class="label label-rouded pull-right"
+                                    style="background-color: rgba(0, 0, 0, 0.25); color: #FFFFFF; border-radius: 10px; padding: 2px 8px;">
+                                    {{ item11.submenu.length }}
+                                </span>
+                            </span>
+                        </a>
+                        <ul aria-expanded="false" class="collapse" style="background-color: #9c0031b6;">
+                            <li *ngFor="let subMenuItem of item11.submenu">
+                                <a *ngIf="subMenuItem.mostrar !== false" [routerLink]="subMenuItem.url"
+                                    style="text-decoration: none; color: #E8F5E9; background-color: transparent; display: block; padding-left: 25px;">
+- {{ subMenuItem.titulo }}
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                </ng-container>
+
             </ul>
         </nav>
     </div>

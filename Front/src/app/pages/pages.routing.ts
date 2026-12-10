@@ -33,6 +33,7 @@ import { EncargadosPlantelComponent } from '../encargados-plantel/encargados-pla
 import { ReporteResumenAlmacenComponent } from '../app/reporte-resumen-almacen/reporte-resumen-almacen/reporte-resumen-almacen.component';
 import { ReporteExistenciasSaldosComponent } from '../reporte-existencias-saldos/reporte-existencias-saldos.component';
 import { CrearUsuarioComponent } from '../crear-usuario/crear-usuario.component';
+import { PruebaDireccionesAreasComponent } from '../prueba-direcciones-areas/prueba-direcciones-areas.component';
 
 
 const routes: Routes = [
@@ -73,6 +74,7 @@ const routes: Routes = [
 			{ path: 'registrar-proveedor', component: RegistrarProveedorComponent, canActivate: [AuthGuard] },			
             { path: 'reporte-existencias-saldos', component: ReporteExistenciasSaldosComponent, canActivate: [AuthGuard] },
             { path: 'crear-usuario', component: CrearUsuarioComponent, canActivate: [AuthGuard] },
+            { path: 'prueba-tablas', component: PruebaDireccionesAreasComponent, canActivate: [AuthGuard] },
 
         ]
     },
