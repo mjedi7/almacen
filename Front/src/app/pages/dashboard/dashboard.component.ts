@@ -58,10 +58,31 @@ export class DashboardComponent implements OnInit {
           });
 
           // 2. Paleta de colores pasteles suaves para ir rotando por cada artículo variable
-          const pastelColors = ['#fff3cd', '#d1e7dd', '#cfe2ff', '#f8d7da', '#e2d9f3', '#ffe5d0'];
-          let colorIndex = 0;
-          const colorMap: { [key: string]: string } = {};
+         
+          // Colores originales para modo claro
+const pastelColors = [
+  '#fff3cd',
+  '#d1e7dd',
+  '#cfe2ff',
+  '#f8d7da',
+  '#e2d9f3',
+  '#ffe5d0'
+];
 
+// Equivalentes para modo oscuro
+const darkColors = [
+  '#463A22', // Amarillo
+  '#203B30', // Verde
+  '#203746', // Azul
+  '#472630', // Rojo
+  '#352B4A', // Morado
+  '#493326'  // Naranja
+];
+
+let colorIndex = 0;
+
+const colorMap: { [key: string]: string } = {};
+const colorMapDark: { [key: string]: string } = {};
           // 3. Mapeamos la respuesta asignando un color único por cada grupo de artículo con precios distintos
           this.existenciasBajas = res.map((item: any) => {
             const claveArticulo = item.descripcion ? item.descripcion.trim().toLowerCase() : '';
@@ -69,18 +90,27 @@ export class DashboardComponent implements OnInit {
             const tieneDiferenteCosto = totalPrecios > 1;
 
             let colorFondo = 'transparent';
-            if (tieneDiferenteCosto) {
-              if (!colorMap[claveArticulo]) {
-                colorMap[claveArticulo] = pastelColors[colorIndex % pastelColors.length];
-                colorIndex++;
-              }
-              colorFondo = colorMap[claveArticulo];
-            }
+let colorFondoOscuro = 'transparent';
+
+if (tieneDiferenteCosto) {
+  if (!colorMap[claveArticulo]) {
+    const indiceColor = colorIndex % pastelColors.length;
+
+    colorMap[claveArticulo] = pastelColors[indiceColor];
+    colorMapDark[claveArticulo] = darkColors[indiceColor];
+
+    colorIndex++;
+  }
+
+  colorFondo = colorMap[claveArticulo];
+  colorFondoOscuro = colorMapDark[claveArticulo];
+}
             
             return {
               ...item,
               tieneDiferenteCosto,
-              colorFondo
+              colorFondo,
+              colorFondoOscuro
             };
           });
 

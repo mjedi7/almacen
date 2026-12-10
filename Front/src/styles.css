@@ -1146,25 +1146,32 @@ body.dark-mode .swal2-timer-progress-bar {
     background-color: #9C0031;
 }
 
-/* TABLAS - CORRECCIÓN DE FONDOS EN MODO OSCURO */
 
-body.dark-mode #articulos tbody tr,
-body.dark-mode #articulos tbody tr.odd,
-body.dark-mode #articulos tbody tr.even,
-body.dark-mode #articulos tbody tr td {
-    background-color: #222731 !important;
+
+/* =========================================
+   ARTÍCULOS BAJO STOCK - MODO OSCURO
+   ========================================= */
+
+/* Conserva los colores individuales de cada artículo */
+body.dark-mode #articulos tbody tr > td {
+    background-color: var(--fila-color-dark, transparent) !important;
     color: #E8EAF0 !important;
     border-color: #3D4655 !important;
 }
 
-/* Filas alternadas */
-body.dark-mode #articulos tbody tr:nth-child(odd) td {
-    background-color: #272E39 !important;
+/* Fondo base para filas sin color asignado */
+body.dark-mode #articulos tbody tr {
+    background-color: #222731 !important;
 }
 
-/* Hover */
-body.dark-mode #articulos tbody tr:hover td {
-    background-color: #303744 !important;
+/* Alternancia únicamente para filas sin color identificador */
+body.dark-mode #articulos tbody tr:nth-child(odd) > td {
+    background-color: var(--fila-color-dark, #272E39) !important;
+}
+
+/* Hover: ilumina sin reemplazar el color */
+body.dark-mode #articulos tbody tr:hover > td {
+    filter: brightness(1.18);
     color: #FFFFFF !important;
 }
 
