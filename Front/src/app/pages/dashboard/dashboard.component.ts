@@ -11,7 +11,7 @@ import { TraerDatosService } from 'src/app/services/traer-datos.service';
 })
 export class DashboardComponent implements OnInit {
 
-    dtOptions: any={};
+    dtOptions: any = {};
     dtTrigger = new Subject<any>();
     
     API_URL = environment.uri_api;
@@ -30,7 +30,7 @@ export class DashboardComponent implements OnInit {
       $('#articulos').DataTable().destroy();
     }
  
-    try{
+    try {
       this.dtOptions = {
         pagingType: 'full_numbers',
         pageLength: 20,
@@ -46,10 +46,16 @@ export class DashboardComponent implements OnInit {
 
       this.traer.http.get(this.API_URL + `/getExistenciasBajas/${idplantel}`)
         .subscribe((res: any) => {
-          
+          // 0. Filtramos solo costo unitario positivo (> 0) y existencias >= 1
+          const datosFiltrados = (Array.isArray(res) ? res : []).filter((item: any) => {
+            const costo = Number(item.costo ?? 0);
+            const existencias = Number(item.existencias ?? 0);
+            return costo > 0 && existencias >= 1;
+          });
+
           // 1. Agrupamos los costos por la descripción del artículo
           const mapaCostos: { [key: string]: Set<number> } = {};
-          res.forEach((item: any) => {
+          datosFiltrados.forEach((item: any) => {
             const claveArticulo = item.descripcion ? item.descripcion.trim().toLowerCase() : '';
             if (!mapaCostos[claveArticulo]) {
               mapaCostos[claveArticulo] = new Set();
@@ -84,7 +90,7 @@ let colorIndex = 0;
 const colorMap: { [key: string]: string } = {};
 const colorMapDark: { [key: string]: string } = {};
           // 3. Mapeamos la respuesta asignando un color único por cada grupo de artículo con precios distintos
-          this.existenciasBajas = res.map((item: any) => {
+          this.existenciasBajas = datosFiltrados.map((item: any) => {
             const claveArticulo = item.descripcion ? item.descripcion.trim().toLowerCase() : '';
             const totalPrecios = mapaCostos[claveArticulo] ? mapaCostos[claveArticulo].size : 1;
             const tieneDiferenteCosto = totalPrecios > 1;
@@ -117,8 +123,8 @@ if (tieneDiferenteCosto) {
           console.log(this.existenciasBajas);
   
           this.dtTrigger.next(null);
-        });     
-    }catch(error){
+        });
+    } catch (error) {
       console.log(error);
     }
   }

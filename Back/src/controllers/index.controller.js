@@ -1581,7 +1581,10 @@ const getexistenciasBajas = async (req, res) => {
             INNER JOIN cat_articulos ca ON (co.id_articulo = ca.id)
             INNER JOIN cat_partidas pa ON (ca.id_partidas = pa.id)
             INNER JOIN cat_proveedores pro ON (co.id_proveedor = pro.id)
-            WHERE al.id_centrotrabajo = $1 AND al.existencias <= 10
+            WHERE al.id_centrotrabajo = $1 
+              AND COALESCE(al.existencias, 0) >= 1 
+              AND COALESCE(al.existencias, 0) <= 10
+              AND COALESCE(co.precio_unitario, 0) > 0
             ORDER BY pa.clave, ca.clave, co.precio_unitario ASC
         `;
 
