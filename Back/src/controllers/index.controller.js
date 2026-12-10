@@ -368,64 +368,123 @@ const obtenerSiguienteFolioCompra = async (req, res) => {
     }
 };
 // La funcion registrarStock es utilizada en el componente de generar-documento, donde se registra la compra
-const registrarStock = async (req, res) => {
-    var {
-        partida,
-        producto,
-        fechaAd,
-        cantidad,          // Cantidad total comprada
-        cantidad_recibida, // Cantidad recibida inicialmente (del formulario)
-        fecha_recepcion,   // Fecha de recepción inicial opcional
-        observaciones,     // Observaciones de recepción
-        unidad,
-        id_unidad_medida,
-        descripcion,
-        proveedor,
-        telefono,
-        direccion,
-        costo,
-        iva,
-        total,
-        folio,             // Folio de compra / referencia anterior -> compras.folio_compra
-        folio_interno,     // Folio interno consecutivo (opcional si lo asigna la secuencia)
-        folio_comprobacion,// Folio de comprobación (texto manual tipo "numero/mes")
-        folio_factura,     // Folio de factura opcional -> compras.folio_factura
-        centro_trabajo,
-        subTotal,
-        id_almacen         // ID del almacén
-    } = req.body;
+const parseNumero = (valor, fallback = 0) => {
+    if (valor === null || valor === undefined || valor === '') return fallback;
+    const limpio = String(valor)
+        .replace(/[%$]/g, '')
+        .replace(/,/g, '')
+        .trim();
+    const num = Number(limpio);
+    return Number.isNaN(num) ? fallback : num;
+};
 
-    var idPartida = partida || req.body.id_partidas || null;
-    var cantidadInicial = parseFloat(cantidad_recibida) || 0;
+const registrarStock = async (req, res) => {
+    const body = req.body || {};
+
+    const idPartidaRaw =
+        body.partida ??
+        body.id_partida ??
+        body.id_partidas ??
+        body.idPartida ??
+        null;
+    const idPartida =
+        idPartidaRaw === '' || idPartidaRaw === null || idPartidaRaw === undefined
+            ? null
+            : Number(idPartidaRaw);
+
+    const producto = body.producto ?? body.id_articulo;
+    const fechaAd = body.fechaAd ?? body.fecha_compra;
+    const cantidad = parseNumero(body.cantidad ?? body.total_articulos, 0);
+    const cantidadInicial = parseNumero(body.cantidad_recibida, 0);
+    const observaciones = body.observaciones;
+
+    const idUnidadRaw =
+        body.id_unidad_medida ??
+        body.unidad_medida ??
+        body.idUnidadMedida ??
+        null;
+    const idUnidadMedidaLimpia =
+        idUnidadRaw === '' || idUnidadRaw === null || idUnidadRaw === undefined
+            ? null
+            : Number(idUnidadRaw);
+
+    const descripcionRaw =
+        body.descripcion ?? body.descripcion_producto ?? body.nombre_producto;
+    const proveedor = body.proveedor ?? body.id_proveedor;
+    const costo = parseNumero(body.costo ?? body.precio_unitario, 0);
+    const ivaNumerico = parseNumero(body.iva, 16);
+    const subTotalNum = parseNumero(
+        body.subTotal ?? body.subtotal ?? body.importe,
+        0
+    );
+    const totalRaw = body.total ?? body.precio_total;
+    const total =
+        totalRaw === undefined || totalRaw === null || totalRaw === ''
+            ? subTotalNum + (subTotalNum * ivaNumerico) / 100
+            : parseNumero(totalRaw, 0);
+
+    const folio = body.folio ?? body.folio_compra;
+    const folio_comprobacion = body.folio_comprobacion;
+    const folio_factura = body.folio_factura;
+    const centro_trabajo = body.centro_trabajo ?? body.id_centrotrabajo;
+    const id_almacen = body.id_almacen;
+
     const folioReferencia = folio ? String(folio).trim() : '';
-    const folioComprobacion = folio_comprobacion && String(folio_comprobacion).trim() !== ''
-        ? String(folio_comprobacion).trim()
-        : null;
-    const folioFacturaOpcional = folio_factura ? String(folio_factura).trim() : null;
+    const folioComprobacion =
+        folio_comprobacion && String(folio_comprobacion).trim() !== ''
+            ? String(folio_comprobacion).trim()
+            : null;
+    const folioFacturaOpcional =
+        folio_factura && String(folio_factura).trim() !== ''
+            ? String(folio_factura).trim()
+            : null;
+
+    const client = await pool.connect();
 
     try {
-        // 1. Manejamos la cabecera en compras_reportes
-        const impuestoReal = (parseFloat(subTotal) * 0.16) || 0;
+        await client.query('BEGIN');
+
+        // 1. Cabecera en compras_reportes
+        const impuestoReal = subTotalNum * (ivaNumerico / 100);
+        const estatusGeneralInicial =
+            cantidadInicial >= cantidad
+                ? 'Entregada'
+                : cantidadInicial > 0
+                    ? 'Parcial'
+                    : 'Pendiente';
+
         let idCompraReporte;
-
-        const estatusGeneralInicial = cantidadInicial >= cantidad ? 'Entregada' : (cantidadInicial > 0 ? 'Parcial' : 'Pendiente');
-
         try {
-            const responseReporte = await pool.query(
-                'INSERT INTO compras_reportes (folio_factura, id_proveedor, fecha_compra, importe, impuesto, total, id_partida, estatus_entrega) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id;',
-                [folioFacturaOpcional, proveedor, fechaAd, subTotal, impuestoReal, total, idPartida, estatusGeneralInicial]
+            const responseReporte = await client.query(
+                `INSERT INTO compras_reportes (
+                    folio_factura, id_proveedor, fecha_compra, importe, impuesto, total, id_partida, estatus_entrega
+                ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id;`,
+                [
+                    folioFacturaOpcional,
+                    proveedor,
+                    fechaAd,
+                    subTotalNum,
+                    impuestoReal,
+                    total,
+                    idPartida,
+                    estatusGeneralInicial
+                ]
             );
             idCompraReporte = responseReporte.rows[0].id;
         } catch (dbError) {
             if (dbError.code === '23505') {
-                return res.status(400).json({ error: `El folio de factura '${folioFacturaOpcional}' ya se encuentra registrado en el sistema.` });
+                await client.query('ROLLBACK');
+                return res.status(400).json({
+                    error: `El folio de factura '${folioFacturaOpcional}' ya se encuentra registrado en el sistema.`
+                });
             }
             throw dbError;
         }
 
-        // 2. Gestionamos los costos
-        var comprobarDuplicado = await pool.query(
-            'SELECT * FROM costos WHERE id_articulo = $1 AND id_proveedor = $2 AND precio_unitario = $3',
+        // 2. Costos
+        const comprobarDuplicado = await client.query(
+            `SELECT id FROM costos
+             WHERE id_articulo = $1 AND id_proveedor = $2 AND precio_unitario = $3`,
             [producto, proveedor, costo]
         );
 
@@ -433,44 +492,49 @@ const registrarStock = async (req, res) => {
         if (comprobarDuplicado.rowCount > 0) {
             ultimoID = comprobarDuplicado.rows[0].id;
         } else {
-            iva = 16;
-            var responseCostos = await pool.query(
-                'INSERT INTO costos(id_articulo, id_proveedor, precio_unitario, iva, precio_total, fecha_inicio, esactivo) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id AS ultimoid;',
-                [producto, proveedor, costo, iva, total, fechaAd, true]
+            const responseCostos = await client.query(
+                `INSERT INTO costos (
+                    id_articulo, id_proveedor, precio_unitario, iva, precio_total, fecha_inicio, esactivo
+                ) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id AS ultimoid;`,
+                [producto, proveedor, costo, ivaNumerico, total, fechaAd, true]
             );
             ultimoID = responseCostos.rows[0].ultimoid;
         }
 
-        var response1 = await pool.query(
+        const response1 = await client.query(
             'SELECT id, descripcion FROM cat_articulos WHERE id = $1',
             [producto]
         );
-        var nombreProducto = response1.rows[0]?.descripcion || (descripcion ? String(descripcion).trim() : null);
+        const descripcionCatalogo = response1.rows[0]?.descripcion
+            ? String(response1.rows[0].descripcion).trim()
+            : null;
+        const descripcionInput =
+            descripcionRaw && String(descripcionRaw).trim() !== ''
+                ? String(descripcionRaw).trim()
+                : null;
 
-        // Normalizamos valores para almacen
-        const unidadLimpia = unidad && String(unidad).trim() !== '' ? String(unidad).trim() : null;
-        const idUnidadMedidaLimpia = id_unidad_medida !== undefined && id_unidad_medida !== '' ? id_unidad_medida : null;
-        const descripcionLimpia = descripcion && String(descripcion).trim() !== '' ? String(descripcion).trim() : nombreProducto;
+        const nombreProducto = descripcionCatalogo || descripcionInput;
+        const descripcionLimpia = descripcionInput || descripcionCatalogo;
 
-        var existeEnAlmacen = await pool.query(
+        // 3. Almacén
+        const existeEnAlmacen = await client.query(
             'SELECT id FROM almacen WHERE id_costos = $1 AND id_centrotrabajo = $2',
             [ultimoID, centro_trabajo]
         );
 
-        let idAlmacenDestino = id_almacen;
+        let idAlmacenDestino;
         if (existeEnAlmacen.rowCount === 0) {
-            var insertAlmacen = await pool.query(
-                `INSERT INTO almacen(
+            const insertAlmacen = await client.query(
+                `INSERT INTO almacen (
                     id_centrotrabajo, id_costos, existencias, fecha_adquisicion, esactivo,
-                    unidad, id_unidad_medida, descripcion, id_partida, nombre_producto
-                ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id;`,
+                    id_unidad_medida, descripcion, id_partida, nombre_producto
+                ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id;`,
                 [
                     centro_trabajo,
                     ultimoID,
                     0,
                     fechaAd,
                     true,
-                    unidadLimpia,
                     idUnidadMedidaLimpia,
                     descripcionLimpia,
                     idPartida,
@@ -479,17 +543,15 @@ const registrarStock = async (req, res) => {
             );
             idAlmacenDestino = insertAlmacen.rows[0].id;
         } else {
-            idAlmacenDestino = idAlmacenDestino || existeEnAlmacen.rows[0].id;
-            await pool.query(
+            idAlmacenDestino = existeEnAlmacen.rows[0].id ?? id_almacen;
+            await client.query(
                 `UPDATE almacen SET
-                    unidad = COALESCE(unidad, $1),
-                    id_unidad_medida = COALESCE(id_unidad_medida, $2),
-                    descripcion = COALESCE(descripcion, $3),
-                    id_partida = COALESCE(id_partida, $4),
-                    nombre_producto = COALESCE(nombre_producto, $5)
-                WHERE id = $6`,
+                    id_unidad_medida = COALESCE($1, id_unidad_medida),
+                    descripcion = COALESCE($2, descripcion),
+                    id_partida = COALESCE($3, id_partida),
+                    nombre_producto = COALESCE($4, nombre_producto)
+                WHERE id = $5`,
                 [
-                    unidadLimpia,
                     idUnidadMedidaLimpia,
                     descripcionLimpia,
                     idPartida,
@@ -499,12 +561,16 @@ const registrarStock = async (req, res) => {
             );
         }
 
-        // Definimos el estatus exacto reconocido por el frontend: 'Entregada', 'Parcial' o 'Pendiente'
-        const estatusCompra = cantidadInicial >= cantidad ? 'Entregada' : (cantidadInicial > 0 ? 'Parcial' : 'Pendiente');
+        // 4. Compras
+        const estatusCompra =
+            cantidadInicial >= cantidad
+                ? 'Entregada'
+                : cantidadInicial > 0
+                    ? 'Parcial'
+                    : 'Pendiente';
 
-        // 3. Insertamos en compras dejando que folio_interno tome el siguiente valor de su secuencia
-        var responseCompra = await pool.query(
-            `INSERT INTO compras(
+        const responseCompra = await client.query(
+            `INSERT INTO compras (
                 id_costo, total_articulos, cantidad_recibida, estatus, fecha_compra,
                 folio_compra, folio_comprobacion, folio_factura, esactivo,
                 id_partidas, id_compra_reporte, id_almacen
@@ -525,48 +591,67 @@ const registrarStock = async (req, res) => {
                 idAlmacenDestino
             ]
         );
-        var idCompraCreada = responseCompra.rows[0].id;
-        var folioInternoGenerado = responseCompra.rows[0].folio_interno;
+        const idCompraCreada = responseCompra.rows[0].id;
+        const folioInternoGenerado = responseCompra.rows[0].folio_interno;
 
-        // 4. SI HAY CANTIDAD RECIBIDA INICIALMENTE, REGISTRAMOS EL DETALLE DE RECEPCIÓN Y ACTUALIZAMOS STOCK
+        // 5. Recepción inicial y stock
         if (cantidadInicial > 0) {
-            var idUsuarioActual = req.usuario?.id || req.body.id_usuario || 67;
-            var nombreUsuarioActual = req.usuario?.nombre || req.body.usuario_nombre;
+            const idUsuarioActual = req.usuario?.id || body.id_usuario || 67;
+            let nombreUsuarioActual = req.usuario?.nombre || body.usuario_nombre;
 
             if (!nombreUsuarioActual || nombreUsuarioActual === 'Sistema') {
-                const uRes = await pool.query('SELECT nombre FROM usuarios WHERE id_usuario = $1', [idUsuarioActual]);
-                nombreUsuarioActual = uRes.rows[0]?.nombre || 'Marisela Alarcón Hernández';
+                const uRes = await client.query(
+                    'SELECT nombre FROM usuarios WHERE id_usuario = $1',
+                    [idUsuarioActual]
+                );
+                nombreUsuarioActual =
+                    uRes.rows[0]?.nombre || 'Marisela Alarcón Hernández';
             }
 
-            const referenciaRecepcion = req.body.referencia?.trim() || String(folioInternoGenerado);
+            const referenciaRecepcion =
+                body.referencia?.trim() || String(folioInternoGenerado);
 
-            var resCabecera = await pool.query(
+            const resCabecera = await client.query(
                 `INSERT INTO recepciones_compra (
-                    fecha_recepcion, registrado_en, id_usuario, usuario_nombre, referencia, observaciones, solicitud_original, clave_operacion
-                ) VALUES (CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, $1, $2, $3, $4, $5, gen_random_uuid()) RETURNING id`,
-                [idUsuarioActual, nombreUsuarioActual, referenciaRecepcion, observaciones || 'Recepción inicial de compra', String(folioInternoGenerado)]
+                    fecha_recepcion, registrado_en, id_usuario, usuario_nombre,
+                    referencia, observaciones, solicitud_original, clave_operacion
+                ) VALUES (CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, $1, $2, $3, $4, $5, gen_random_uuid())
+                RETURNING id`,
+                [
+                    idUsuarioActual,
+                    nombreUsuarioActual,
+                    referenciaRecepcion,
+                    observaciones || 'Recepción inicial de compra',
+                    String(folioInternoGenerado)
+                ]
             );
-            var idRecepcion = resCabecera.rows[0].id;
+            const idRecepcion = resCabecera.rows[0].id;
 
-            await pool.query(
-                `INSERT INTO recepciones_compra_detalle (id_recepcion, id_compra, cantidad) VALUES ($1, $2, $3)`,
+            await client.query(
+                `INSERT INTO recepciones_compra_detalle (id_recepcion, id_compra, cantidad)
+                 VALUES ($1, $2, $3)`,
                 [idRecepcion, idCompraCreada, cantidadInicial]
             );
 
-            await pool.query(
-                `UPDATE almacen SET existencias = COALESCE(existencias, 0) + $1 WHERE id = $2`,
+            await client.query(
+                `UPDATE almacen
+                 SET existencias = COALESCE(existencias, 0) + $1
+                 WHERE id = $2`,
                 [cantidadInicial, idAlmacenDestino]
             );
         }
 
-        // Calculamos el siguiente consecutivo disponible para el frontend
-        const folioRes = await pool.query(
+        const folioRes = await client.query(
             'SELECT COALESCE(MAX(folio_interno), 0) + 1 AS siguiente_folio FROM compras;'
         );
-        const siguienteFolio = Number(folioRes.rows[0]?.siguiente_folio || (Number(folioInternoGenerado) + 1));
+        const siguienteFolio = Number(
+            folioRes.rows[0]?.siguiente_folio || Number(folioInternoGenerado) + 1
+        );
+
+        await client.query('COMMIT');
 
         return res.json({
-            mensaje: "Save",
+            mensaje: 'Save',
             id_compra: idCompraCreada,
             id: idCompraCreada,
             folio_interno: folioInternoGenerado,
@@ -574,19 +659,27 @@ const registrarStock = async (req, res) => {
             folio_comprobacion: folioComprobacion,
             folio_compra: folioReferencia,
             folio_factura: folioFacturaOpcional,
-            prueba_archivo: "VERSION_ACTUALIZADA"
+            prueba_archivo: 'VERSION_ACTUALIZADA'
         });
-
     } catch (error) {
-        console.error("Error en registrarStock:", error);
+        await client.query('ROLLBACK');
+        console.error('Error en registrarStock:', error);
 
         if (error.code === '23505') {
-            return res.status(400).json({ error: `Ya existe un registro duplicado al guardar la compra.` });
+            return res.status(400).json({
+                error: 'Ya existe un registro duplicado al guardar la compra.'
+            });
         }
 
-        return res.status(500).json({ error: "Error interno al registrar la compra." });
+        return res.status(500).json({
+            error: 'Error interno al registrar la compra.'
+        });
+    } finally {
+        client.release();
     }
 };
+
+
 const recibirEntregaParcial = async (req, res) => {
     const client = await pool.connect();
 

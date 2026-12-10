@@ -11,6 +11,8 @@ export interface NuevoUsuarioPayload {
   id_tipo_usuario: number | string;
   clave_area: string;
   id_departamento: number | string;
+  id_cargo?: number | string | null;
+  centro_trabajo?: number | string | null;
   esactivo: boolean | number;
 }
 
@@ -22,12 +24,39 @@ export class UsuariosService {
 
   constructor(private http: HttpClient) {}
 
-  crearUsuario(payload: NuevoUsuarioPayload): Observable<any> {
+  private getHeaders(): HttpHeaders {
     const token = localStorage.getItem('token') || '';
-    const headers = new HttpHeaders({
+    return new HttpHeaders({
       Authorization: token,
     });
+  }
 
-    return this.http.post<any>(`${this.apiUrl}/usuarios/crear`, payload, { headers });
+  crearUsuario(payload: NuevoUsuarioPayload): Observable<any> {
+    return this.http.post<any>(
+      `${this.apiUrl}/usuarios/crear`,
+      payload,
+      { headers: this.getHeaders() }
+    );
+  }
+
+  getAreas(): Observable<any> {
+    return this.http.get<any>(
+      `${this.apiUrl}/areas`,
+      { headers: this.getHeaders() }
+    );
+  }
+
+  getDepartamentosPorArea(claveArea: string): Observable<any> {
+    return this.http.get<any>(
+      `${this.apiUrl}/departamentos/${encodeURIComponent(claveArea)}`,
+      { headers: this.getHeaders() }
+    );
+  }
+
+  getCatalogosUsuario(): Observable<any> {
+    return this.http.get<any>(
+      `${this.apiUrl}/catalogos-usuario`,
+      { headers: this.getHeaders() }
+    );
   }
 }

@@ -34,7 +34,7 @@
   <table class="table-meta-solicitud">
     <thead>
       <tr>
-        <th style="width: 33%;">Entregado a:</th>
+        <th style="width: 33%;">Entregado a: Plantel/Departamento</th>
         <th style="width: 42%;">Nombre del solicitante:</th>
         <th style="width: 25%;">Fecha de atención:</th>
       </tr>
@@ -68,7 +68,7 @@
         <tr>
           <td class="text-center">{{this.cantidad}}</td>
           <td class="text-center nowrap">{{this.clave}}</td>
-          <td class="text-center">P.E.P.S</td>
+          <td class="text-center">P.E.P.S.</td>
           <td class="text-left" style="padding-left: 6px;">{{this.descripcion}}</td>
           {{#if ../conMontos}}
           <td class="text-right nowrap" style="padding-right: 6px;">${{this.precio_unitario}}</td>
@@ -89,7 +89,6 @@
   <!-- Cierre: Totales y Firmas institucionales unificadas -->
   <div class="cierre-reporte">
 
-    {{#if conMontos}}
     <div class="bloque-totales">
       <table class="tabla-totales">
         <tbody>
@@ -108,7 +107,6 @@
         </tbody>
       </table>
     </div>
-    {{/if}}
 
     <!-- Bloque de Firmas estructurado a 4 columnas consistentes -->
     <section class="bloque-firmas-ultima-hoja">

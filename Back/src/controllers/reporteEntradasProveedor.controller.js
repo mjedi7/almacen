@@ -132,30 +132,17 @@ const generarReporteEntradasProveedor = async (req, res) => {
       { importe: 0, impuesto: 0, total: 0 }
     );
 
-    const registros = resultadoCompras.rows.map((registro) => {
-      const anioCompra = registro.anio_compra
-        ? String(registro.anio_compra)
-        : (registro.fecha_compra
-          ? String(new Date(registro.fecha_compra).getUTCFullYear())
-          : '');
-
-      const claveArticulo = registro.clave_partida && anioCompra && registro.clave_articulo
-        ? `${registro.clave_partida}-${anioCompra}-${registro.clave_articulo}`
-        : '';
-
-      return {
-        folioFactura: registro.folio_factura || '',
-        claveArticulo,
-        proveedor: registro.razon_social,
-        articulo: registro.descripcion_articulo,
-        concepto: registro.descripcion_articulo,
-        descripcion: registro.descripcion_articulo,
-        fechaCompra: formatearFecha(registro.fecha_compra),
-        importe: formatearMoneda(registro.importe),
-        impuesto: formatearMoneda(registro.impuesto),
-        total: formatearMoneda(registro.total)
-      };
-    });
+    const registros = resultadoCompras.rows.map((registro) => ({
+      folioFactura: registro.folio_factura || '',
+      proveedor: registro.razon_social,
+      articulo: registro.descripcion_articulo,
+      concepto: registro.descripcion_articulo,
+      descripcion: registro.descripcion_articulo,
+      fechaCompra: formatearFecha(registro.fecha_compra),
+      importe: formatearMoneda(registro.importe),
+      impuesto: formatearMoneda(registro.impuesto),
+      total: formatearMoneda(registro.total)
+    }));
 
     const datosPlantilla = {
       usuario: usuario || 'USUARIO NO IDENTIFICADO',

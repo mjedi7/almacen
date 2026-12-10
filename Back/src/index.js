@@ -114,7 +114,7 @@ app.use(require('./routes/generarDocumentoRespuesta'));
 app.use(require('./routes/requisiciones'));
 app.use(require('./routes/subirDocumentos'));
 app.use(require('./routes/generarReportes')); 
-
+app.use(require('./routes'));
 
 app.listen(port, '0.0.0.0', () => {
   console.log('Server on port ' + port);
