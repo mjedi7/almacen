@@ -1,0 +1,182 @@
+<header class="encabezado">
+  <div class="contenedor" style="padding-top:1.75rem; padding-bottom:1.75rem">
+    <h1 class="titulo-pagina">Prueba de Direcciones y Áreas</h1>
+    <p class="intro">Elige una dirección o un plantel y enseguida aparece quién está a cargo y su relación en la base de datos.</p>
+  </div>
+</header>
+
+<main class="contenedor pila" style="padding-top:1.5rem; padding-bottom:2rem">
+
+  <div *ngIf="cargando" class="vacio">Cargando relaciones desde PostgreSQL...</div>
+  <div *ngIf="errorMensaje" class="vacio" style="border-color:#dc2626; color:#991b1b; background:#fee2e2;">
+    {{ errorMensaje }}
+  </div>
+
+  <!-- ============ DIRECCIONES Y ÁREAS ============ -->
+  <section class="tarjeta tarjeta-direcciones pad" aria-labelledby="titulo-direcciones">
+    <h2 id="titulo-direcciones" class="titulo-seccion titulo-verde">
+      <span class="etiqueta-seccion etiqueta-verde" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-4h6v4"/>
+        </svg>
+      </span>
+      Direcciones y Áreas
+    </h2>
+
+    <div class="formgrid">
+      <div>
+        <label for="selDireccion" class="form-label">
+          <span class="punto punto-verde" aria-hidden="true"></span>Dirección
+        </label>
+        <select
+          id="selDireccion"
+          class="form-select sel-verde"
+          [(ngModel)]="idDireccionSeleccionada"
+          (ngModelChange)="onDireccionChange()">
+          <option [ngValue]="null">— Selecciona una dirección —</option>
+          <option *ngFor="let d of direcciones" [ngValue]="d.id">
+            {{ d.nombre }}
+          </option>
+        </select>
+      </div>
+
+      <div>
+        <label for="txtDirectorDireccion" class="form-label">
+          <span class="punto punto-verde" aria-hidden="true"></span>Director(a) de la dirección
+        </label>
+        <input
+          id="txtDirectorDireccion"
+          type="text"
+          class="form-control campo-lectura campo-director"
+          readonly
+          [value]="direccionActual ? direccionActual.director : ''"
+          placeholder="Se llena al elegir la dirección" />
+      </div>
+
+      <div>
+        <label for="txtCargoDirector" class="form-label">
+          <span class="punto punto-morado" aria-hidden="true"></span>Cargo del director(a)
+        </label>
+        <input
+          id="txtCargoDirector"
+          type="text"
+          class="form-control campo-lectura campo-director-plantel"
+          readonly
+          [value]="direccionActual ? direccionActual.cargo_director : ''"
+          placeholder="—" />
+      </div>
+
+      <div>
+        <label for="txtAreaDirector" class="form-label">
+          <span class="punto punto-azul" aria-hidden="true"></span>Área asignada al director(a)
+        </label>
+        <input
+          id="txtAreaDirector"
+          type="text"
+          class="form-control campo-lectura campo-clave"
+          readonly
+          [value]="direccionActual ? direccionActual.area_director : ''"
+          placeholder="—" />
+      </div>
+    </div>
+
+    <h3 class="subtitulo">Áreas de esta dirección</h3>
+
+    <div *ngIf="!direccionActual" class="vacio">
+      Primero selecciona una dirección para ver sus áreas.
+    </div>
+
+    <div *ngIf="direccionActual && direccionActual.areas.length === 0" class="vacio">
+      Esta dirección no tiene áreas asignadas en <code>cat_areas</code>.
+    </div>
+
+    <div *ngIf="direccionActual && direccionActual.areas.length > 0" class="lista-areas">
+      <div
+        *ngFor="let a of direccionActual.areas; let i = index"
+        class="area-fila"
+        [ngClass]="'c' + (i % 6)">
+        <span class="area-avatar" aria-hidden="true">{{ obtenerIniciales(a.jefe) }}</span>
+        <div class="area-texto">
+          <span class="area-nombre">{{ a.nombre }}</span>
+          <span class="area-jefe">
+            Jefe del área: <strong>{{ a.jefe }}</strong>
+            · Cargo: <strong>{{ a.cargo_jefe }}</strong>
+            · Pertenece a: <strong>{{ a.nombre_direccion }}</strong>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PLANTELES ============ -->
+  <section class="tarjeta tarjeta-planteles pad" aria-labelledby="titulo-planteles">
+    <h2 id="titulo-planteles" class="titulo-seccion titulo-naranja">
+      <span class="etiqueta-seccion etiqueta-naranja" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 9 12 4 2 9l10 5 10-5z"/>
+          <path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/>
+          <path d="M22 9v5"/>
+        </svg>
+      </span>
+      Planteles
+    </h2>
+
+    <div class="formgrid">
+      <div>
+        <label for="selPlantel" class="form-label">
+          <span class="punto punto-naranja" aria-hidden="true"></span>Plantel
+        </label>
+        <select
+          id="selPlantel"
+          class="form-select sel-naranja"
+          [(ngModel)]="idPlantelSeleccionado"
+          (ngModelChange)="onPlantelChange()">
+          <option [ngValue]="null">— Selecciona un plantel —</option>
+          <option *ngFor="let p of planteles" [ngValue]="p.id">
+            {{ p.nombre }} {{ p.clave_ct ? '— ' + p.clave_ct : '' }}
+          </option>
+        </select>
+      </div>
+
+      <div>
+        <label for="txtClaveCT" class="form-label">
+          <span class="punto punto-azul" aria-hidden="true"></span>Clave del plantel
+        </label>
+        <input
+          id="txtClaveCT"
+          type="text"
+          class="form-control campo-lectura campo-clave"
+          readonly
+          [value]="plantelActual?.clave_ct || ''"
+          placeholder="—" />
+      </div>
+
+      <div>
+        <label for="txtDirectorPlantel" class="form-label">
+          <span class="punto punto-morado" aria-hidden="true"></span>Director(a) del plantel
+        </label>
+        <input
+          id="txtDirectorPlantel"
+          type="text"
+          class="form-control campo-lectura campo-director-plantel"
+          readonly
+          [value]="plantelActual ? (plantelActual.director || 'Sin asignar') : ''"
+          placeholder="Se llena al elegir el plantel" />
+      </div>
+
+      <div>
+        <label for="txtCoordinadorPlantel" class="form-label">
+          <span class="punto punto-ambar" aria-hidden="true"></span>Coordinador Administrativo
+        </label>
+        <input
+          id="txtCoordinadorPlantel"
+          type="text"
+          class="form-control campo-lectura campo-coordinador"
+          readonly
+          [value]="plantelActual ? (plantelActual.coordinador || 'Sin asignar') : ''"
+          placeholder="Se llena al elegir el plantel" />
+      </div>
+    </div>
+  </section>
+
+</main>

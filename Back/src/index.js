@@ -10,6 +10,8 @@ const { generarReporteSalidasXPartida } = require('./controllers/reporteSalidasP
 const { reporteKardex } = require('./controllers/reporteKardex.controller');
 //const { generarReporteExistenciasSaldos } = require('./controllers/reporteExistenciasSaldos.controller');
 const { generarReporteExistenciasSaldos, buscarArticulos } = require('./controllers/reporteExistenciasSaldos.controller');
+const pruebasEstructuraRoutes = require('./routes/pruebaTabla.route.js');
+
 
 const app = express();
 const port = process.env.PORT || 3010;
@@ -104,6 +106,7 @@ app.use('/partidas', require('./routes/partidas'));
 app.use('/unidad-medida', require('./routes/unidad_medida'));
 app.use('/proveedores', require('./routes/proveedores'));
 app.use( require('./routes/crearUsuario.js'));
+app.use('/api/pruebas', pruebasEstructuraRoutes);
 
 // 2. RUTAS SIN PREFIJO
 app.use(require('./routes/crearUsuario'));

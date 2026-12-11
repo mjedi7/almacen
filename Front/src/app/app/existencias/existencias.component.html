@@ -37,7 +37,7 @@
 
     <button
       type="button"
-      class="selector-btn"
+      class="selector-btn dark-mode-box"
       [disabled]="categoriaActiva !== null && categoriaActiva !== 'Planteles'"
       (click)="toggleMenu('Planteles')">
 
@@ -55,7 +55,7 @@
       <span>▾</span>
     </button>
 
-    <div class="selector-menu" *ngIf="menuPlantelesAbierto">
+    <div class="selector-menu dark-mode-box" *ngIf="menuPlantelesAbierto">
 
       <input
         type="text"
@@ -66,7 +66,7 @@
 
       <button
         type="button"
-        class="selector-opcion"
+        class="selector-opcion dark-mode-box"
         *ngFor="let p of plantelesVisibles"
         (click)="seleccionarCentro(p, 'Planteles')">
 
@@ -95,7 +95,7 @@
 
       <button
         type="button"
-        class="selector-btn"
+        class="selector-btn dark-mode-box"
         [disabled]="categoriaActiva !== null && categoriaActiva !== 'Direcciones generales'"
         (click)="toggleMenu('Direcciones generales')">
 
@@ -112,7 +112,7 @@
         <span>▾</span>
       </button>
 
-      <div class="selector-menu" *ngIf="menuDireccionesAbierto">
+      <div class="selector-menu dark-mode-box" *ngIf="menuDireccionesAbierto">
         <input
           type="text"
           class="form-control selector-busqueda"
@@ -122,7 +122,7 @@
 
         <button
           type="button"
-          class="selector-opcion"
+          class="selector-opcion dark-mode-box"
           *ngFor="let p of direccionesVisibles"
           (click)="seleccionarCentro(p, 'Direcciones generales')">
 
@@ -143,7 +143,7 @@
 
       <button
         type="button"
-        class="selector-btn"
+        class="selector-btn dark-mode-box"
         [disabled]="categoriaActiva !== null && categoriaActiva !== 'Otros'"
         (click)="toggleMenu('Otros')">
 
@@ -160,7 +160,7 @@
         <span>▾</span>
       </button>
 
-      <div class="selector-menu" *ngIf="menuOtrosAbierto">
+      <div class="selector-menu dark-mode-box" *ngIf="menuOtrosAbierto">
         <input
           type="text"
           class="form-control selector-busqueda"
@@ -170,7 +170,7 @@
 
         <button
           type="button"
-          class="selector-opcion"
+          class="selector-opcion dark-mode-box"
           *ngFor="let p of otrosVisibles"
           (click)="seleccionarCentro(p, 'Otros')">
 

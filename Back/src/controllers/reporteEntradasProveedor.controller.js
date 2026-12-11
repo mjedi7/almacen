@@ -67,6 +67,7 @@ const generarReporteEntradasProveedor = async (req, res) => {
       return res.status(400).json({ error: 'El proveedor seleccionado no es válido' });
     }
 
+    
     const esCompra = req.body.modo === 'compras';
 
     const consulta = `

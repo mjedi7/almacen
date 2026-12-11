@@ -20,6 +20,7 @@ export class SidebarComponent implements OnInit {
   menuItems7: any[];
   menuItems5: any[];
   menuItems10: any[];
+  menuItems11: any[];
 
   // Almacen
   resgistraCompra: boolean = true;
@@ -41,6 +42,7 @@ export class SidebarComponent implements OnInit {
   verArticulos: boolean = false;
   verRegistro: boolean = false;
   muestraUsuarios: boolean = false;
+  muestraPruebaTablas: boolean = false;
 
   constructor(
     public sidebarService: SidebarService, // public para binding en el template HTML
@@ -57,6 +59,7 @@ export class SidebarComponent implements OnInit {
     this.menuItems6 = sidebarService.menu6;
     this.menuItems7 = sidebarService.menu7;
     this.menuItems10 = sidebarService.menu10;
+    this.menuItems11 = sidebarService.menu11;
   }
 
   ngOnInit(): void {
@@ -67,6 +70,13 @@ export class SidebarComponent implements OnInit {
     const permisoRaw = localStorage.getItem('permiso');
     const permiso = parseInt(permisoRaw || '0', 10);
     this.muestraUsuarios = (permiso === 0);
+    this.muestraPruebaTablas = (permiso === 0);
+
+    if (this.menuItems11?.[0]?.submenu) {
+    this.menuItems11[0].submenu.forEach((sub: any) => {
+      sub.mostrar = (permiso === 0);
+    });
+  }
 
     if (permiso === 0 || permiso === 1) {
       // Almacen

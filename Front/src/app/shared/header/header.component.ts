@@ -1,6 +1,7 @@
 import { Component, OnInit, HostListener } from '@angular/core';
 import { Router } from '@angular/router';
 import { SidebarService } from 'src/app/services/sidebar.service'; // Revisa que la ruta apunte bien a tu archivo del service
+import { ThemeService } from 'src/app/services/theme.service';
 
 @Component({
   selector: 'app-header',
@@ -34,6 +35,65 @@ import { SidebarService } from 'src/app/services/sidebar.service'; // Revisa que
     .menu-rotado {
       transform: rotate(90deg);
     }
+
+    .theme-toggle {
+  color: #083504;
+  text-decoration: none;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  transition: color 0.2s ease;
+}
+
+.theme-toggle:hover,
+.theme-toggle:focus {
+  color: #9C0031;
+  text-decoration: none;
+}
+
+.theme-toggle i {
+  font-size: 18px;
+}
+
+.theme-dropdown-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 8px 15px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  color: #555555;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: 1.4;
+}
+
+.theme-dropdown-item:hover {
+  background-color: #f5f5f5;
+  color: #9C0031;
+}
+
+.theme-icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  margin-right: 0;
+  flex-shrink: 0;
+}
+
+/* Uniformar el espacio de las opciones del perfil */
+.dropdown-user > li > a {
+  display: flex;
+  align-items: center;
+  padding: 8px 15px;
+}
+
+/* Separadores más discretos */
+.dropdown-user .divider {
+  margin: 5px 0;
+}
   `]
 })
 export class HeaderComponent implements OnInit {
@@ -44,9 +104,10 @@ export class HeaderComponent implements OnInit {
 
   // AQUÍ: Debe llevar 'public sidebarService: SidebarService' para que el HTML lo reconozca
   constructor(
-    private router: Router,
-    public sidebarService: SidebarService
-  ) {
+  private router: Router,
+  public sidebarService: SidebarService,
+  public themeService: ThemeService
+) {
     this.datos = JSON.parse(localStorage.getItem('datos')!);
     this.plantel = this.datos?.nombreArea || '';
     this.Nombre = this.datos?.nombre || '';

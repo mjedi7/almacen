@@ -31,11 +31,11 @@ const obtenerDatosReporteSurtido = async (idPlantel, folio, conMontos, usuario =
   `;
 
   // Aplicamos la lógica PEPS ordenando cronológicamente por fecha ascendente
-  const queryArticulos = `
+ const queryArticulos = `
     SELECT  
       movimientosdg.folio_transferencia AS folio,
       movimientosdg.fecha,
-      cat_partidas.clave || '-' || cat_articulos.clave AS clave_completa,
+      cat_partidas.clave || '-' || COALESCE(DATE_PART('year', movimientosdg.fecha::DATE)::text, '2026') || '-' || cat_articulos.clave AS clave_completa,
       LOWER(movimientosdg.nom_articulo) AS descripcion,
       cat_articulos.clave AS clave_articulo,
       movimientosdg.num_articulos_solicitados AS cantidad,

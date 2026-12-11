@@ -593,3 +593,628 @@ div.titulo.subtitulo-verde h3 b {
 .card-header.subtitulo-verde .badge {
     color: #212529 !important;
 }
+
+/* PALETA GLOBAL - MODO OSCURO SICAI */
+
+body.dark-mode {
+    --dark-bg: #222731;
+    --dark-surface: #222731;
+    --dark-surface-alt: #303744;
+    --dark-border: #3D4655;
+    --dark-text: #E8EAF0;
+    --dark-text-muted: #AAB1BD;
+    --dark-input: #303744;
+}
+
+/* =========================================
+   ESTRUCTURA GENERAL - MODO OSCURO
+   ========================================= */
+
+body.dark-mode,
+body.dark-mode html {
+    background-color: #222731;
+    color: #E8EAF0;
+}
+
+body.dark-mode #main-wrapper {
+    background-color: #222731;
+}
+
+body.dark-mode .page-wrapper {
+    background-color: #222731;
+}
+
+body.dark-mode .container-fluid {
+    color: #E8EAF0da;
+}
+
+body.dark-mode .inicio-title {
+    color: white;
+}
+
+/* Texto general */
+body.dark-mode p,
+body.dark-mode span,
+body.dark-mode label,
+body.dark-mode li,
+body.dark-mode td {
+    color: inherit;
+}
+
+/* Textos secundarios */
+body.dark-mode .text-muted {
+    color: #AAB1BD !important;
+}
+
+/* =========================================
+   TARJETAS Y CONTENEDORES - MODO OSCURO
+   ========================================= */
+
+body.dark-mode .card {
+    background-color: #222731;
+    border-color: #3D4655;
+    color: #E8EAF0;
+}
+
+body.dark-mode .card-body {
+    background-color: #222731;
+    color: #E8EAF0;
+}
+
+body.dark-mode .card-footer {
+    background-color: #303744;
+    border-top-color: #3D4655;
+    color: #E8EAF0;
+}
+
+body.dark-mode .quick-card {
+    background-color: #303744;
+    border-color: #3D4655;
+    color: #E8EAF0;
+}
+
+/* Bordes de tarjetas y elementos */
+body.dark-mode .card,
+body.dark-mode .border,
+body.dark-mode .border-top,
+body.dark-mode .border-bottom,
+body.dark-mode .border-left,
+body.dark-mode .border-right {
+    border-color: #3D4655 !important;
+}
+
+/* Sombras */
+body.dark-mode .card {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+/* =========================================
+   FORMULARIOS - MODO OSCURO
+   ========================================= */
+
+/* Inputs y textarea */
+body.dark-mode .form-control {
+    background-color: #303744;
+    color: #E8EAF0;
+    border-color: #3D4655;
+}
+
+/* Select */
+body.dark-mode .custom-select,
+body.dark-mode select.form-control {
+    background-color: #303744;
+    color: #E8EAF0;
+    border-color: #3D4655;
+}
+
+/* Placeholder */
+body.dark-mode .form-control::placeholder,
+body.dark-mode textarea::placeholder {
+    color: #AAB1BD;
+    opacity: 1;
+}
+
+/* Campos al enfocar */
+body.dark-mode .form-control:focus,
+body.dark-mode .custom-select:focus {
+    background-color: #303744;
+    color: #E8EAF0;
+    border-color: #9C0031;
+    box-shadow: 0 0 0 0.2rem rgba(156, 0, 49, 0.25);
+}
+
+/* Campos deshabilitados */
+body.dark-mode .form-control:disabled,
+body.dark-mode .form-control[readonly],
+body.dark-mode .custom-select:disabled {
+    background-color: #252B35;
+    color: #AAB1BD;
+    border-color: #3D4655;
+}
+
+/* Etiquetas de formularios */
+body.dark-mode .form-group label,
+body.dark-mode .col-form-label {
+    color: #E8EAF0;
+}
+
+/* Input groups - Bootstrap 4 */
+body.dark-mode .input-group-text {
+    background-color: #252B35;
+    color: #E8EAF0;
+    border-color: #3D4655;
+}
+
+/* Checkboxes y radios */
+body.dark-mode .custom-control-label {
+    color: #E8EAF0;
+}
+
+body.dark-mode .custom-control-input:checked ~ .custom-control-label::before {
+    background-color: #9C0031;
+    border-color: #9C0031;
+}
+
+/* Select options */
+body.dark-mode select option {
+    background-color: #303744;
+    color: #E8EAF0;
+}
+
+/* =========================================
+   TABLAS Y DATATABLES - MODO OSCURO
+   ========================================= */
+
+/* Estructura general */
+body.dark-mode table,
+body.dark-mode .table,
+body.dark-mode table.dataTable {
+    color: #E8EAF0;
+    background-color: #222731;
+    border-color: #3D4655;
+}
+
+/* Encabezados */
+body.dark-mode table thead th,
+body.dark-mode .table thead th,
+body.dark-mode table.dataTable thead th {
+    background-color: #303744 !important;
+    color: #E8EAF0 !important;
+    border-color: #3D4655 !important;
+}
+
+/* Filas y celdas */
+body.dark-mode table tbody td,
+body.dark-mode .table tbody td,
+body.dark-mode table.dataTable tbody td {
+    background-color: #222731 !important;
+    color: #E8EAF0 !important;
+    border-color: #3D4655 !important;
+}
+
+/* Filas alternadas */
+body.dark-mode .table-striped tbody tr:nth-of-type(odd),
+body.dark-mode table.dataTable.stripe tbody tr.odd {
+    background-color: #272E39 !important;
+}
+
+/* Efecto hover */
+body.dark-mode .table-hover tbody tr:hover,
+body.dark-mode table.dataTable tbody tr:hover td {
+    background-color: #303744 !important;
+    color: #FFFFFF !important;
+}
+
+/* Bordes de tablas */
+body.dark-mode .table-bordered,
+body.dark-mode .table-bordered th,
+body.dark-mode .table-bordered td {
+    border-color: #3D4655 !important;
+}
+
+/* Controles de DataTables */
+body.dark-mode .dataTables_wrapper,
+body.dark-mode .dataTables_wrapper label,
+body.dark-mode .dataTables_info,
+body.dark-mode .dataTables_length,
+body.dark-mode .dataTables_filter {
+    color: #E8EAF0 !important;
+}
+
+/* Buscador y selector de registros */
+body.dark-mode .dataTables_wrapper .form-control,
+body.dark-mode .dataTables_wrapper .custom-select {
+    background-color: #303744 !important;
+    color: #E8EAF0 !important;
+    border-color: #3D4655 !important;
+}
+
+/* Paginación */
+body.dark-mode .dataTables_wrapper .page-item .page-link {
+    background-color: #222731;
+    color: #E8EAF0;
+    border-color: #3D4655;
+}
+
+body.dark-mode .dataTables_wrapper .page-item.active .page-link {
+    background-color: #9C0031;
+    border-color: #9C0031;
+    color: #FFFFFF;
+}
+
+body.dark-mode .dataTables_wrapper .page-item.disabled .page-link {
+    background-color: #252B35;
+    color: #747D8C;
+    border-color: #3D4655;
+}
+
+/* Mensajes de tabla vacía */
+body.dark-mode table.dataTable tbody td.dataTables_empty {
+    background-color: #222731 !important;
+    color: #AAB1BD !important;
+}
+
+/* Filas secundarias y tablas responsivas */
+body.dark-mode table.dataTable tbody tr.child,
+body.dark-mode table.dataTable tbody tr.child td {
+    background-color: #272E39 !important;
+    color: #E8EAF0 !important;
+}
+
+/* =========================================
+   NAVBAR Y ENCABEZADOS - MODO OSCURO
+   ========================================= */
+
+/* Barra superior */
+body.dark-mode .topbar {
+    background-color: #222731 !important;
+    border-bottom: 1px solid #3D4655;
+}
+
+/* Textos e iconos de navegación */
+body.dark-mode .topbar a,
+body.dark-mode .topbar i {
+    color: #E8EAF0;
+}
+
+/* Encabezados generales */
+body.dark-mode h1,
+body.dark-mode h2,
+body.dark-mode h3,
+body.dark-mode h4,
+body.dark-mode h5,
+body.dark-mode h6 {
+    color: #E8EAF0;
+}
+
+/* Títulos institucionales */
+body.dark-mode .card-header.subtitulo-verde {
+    background-color: #387C58;
+    color: #FFFFFF;
+}
+
+/* =========================================
+   BOTONES - MODO OSCURO
+   ========================================= */
+
+/* Botones secundarios */
+body.dark-mode .btn-secondary {
+    background-color: #3D4655;
+    border-color: #505B6C;
+    color: #FFFFFF;
+}
+
+body.dark-mode .btn-secondary:hover {
+    background-color: #505B6C;
+    border-color: #606C7D;
+}
+
+/* Botones claros */
+body.dark-mode .btn-light {
+    background-color: #303744;
+    border-color: #3D4655;
+    color: #E8EAF0;
+}
+
+body.dark-mode .btn-light:hover {
+    background-color: #3D4655;
+    color: #FFFFFF;
+}
+
+/* Botones de acción SICAI */
+body.dark-mode .btn-sicai-accion {
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+/* Botones outline */
+body.dark-mode .btn-outline-secondary {
+    color: #C4CBD5;
+    border-color: #687386;
+}
+
+body.dark-mode .btn-outline-secondary:hover {
+    background-color: #3D4655;
+    color: #FFFFFF;
+}
+
+/* =========================================
+   MODALES - MODO OSCURO
+   ========================================= */
+
+body.dark-mode .modal-content {
+    background-color: #222731;
+    color: #E8EAF0;
+    border-color: #3D4655;
+}
+
+body.dark-mode .modal-header {
+    background-color: #222731;
+    color: #E8EAF0;
+    border-bottom-color: #3D4655;
+}
+
+body.dark-mode .modal-body {
+    background-color: #222731;
+    color: #E8EAF0;
+}
+
+body.dark-mode .modal-footer {
+    background-color: #222731;
+    border-top-color: #3D4655;
+}
+
+body.dark-mode .modal-header .close {
+    color: #E8EAF0;
+    opacity: 0.8;
+    text-shadow: none;
+}
+
+/* =========================================
+   ALERTAS - MODO OSCURO
+   ========================================= */
+
+body.dark-mode .alert {
+    background-color: #303744;
+    color: #E8EAF0;
+    border-color: #3D4655;
+}
+
+body.dark-mode .alert-success {
+    background-color: #203B30;
+    color: #A8E6C1;
+    border-color: #326B4D;
+}
+
+body.dark-mode .alert-danger {
+    background-color: #472630;
+    color: #F2B5C2;
+    border-color: #793447;
+}
+
+body.dark-mode .alert-warning {
+    background-color: #463A22;
+    color: #F4D99A;
+    border-color: #75602E;
+}
+
+body.dark-mode .alert-info {
+    background-color: #203746;
+    color: #A9DDF2;
+    border-color: #315A70;
+}
+
+/* =========================================
+   DROPDOWNS - MODO OSCURO
+   ========================================= */
+
+body.dark-mode .dropdown-menu {
+    background-color: #222731;
+    border-color: #3D4655;
+}
+
+body.dark-mode .dropdown-item {
+    color: #E8EAF0;
+}
+
+body.dark-mode .dropdown-item:hover,
+body.dark-mode .dropdown-item:focus {
+    background-color: #303744;
+    color: #FFFFFF;
+}
+
+body.dark-mode .dropdown-divider {
+    border-top-color: #3D4655;
+}
+
+/* =========================================
+   COMPONENTES COMPLEMENTARIOS - MODO OSCURO
+   ========================================= */
+
+/* Breadcrumbs */
+body.dark-mode .breadcrumb {
+    background-color: #222731;
+    border-color: #3D4655;
+}
+
+body.dark-mode .breadcrumb-item {
+    color: #AAB1BD;
+}
+
+body.dark-mode .breadcrumb-item.active {
+    color: #E8EAF0;
+}
+
+body.dark-mode .breadcrumb-item a {
+    color: #D58A9F;
+}
+
+/* Badges */
+body.dark-mode .badge-secondary {
+    background-color: #505B6C;
+    color: #FFFFFF;
+}
+
+body.dark-mode .badge-light {
+    background-color: #3D4655;
+    color: #E8EAF0;
+}
+
+/* Listas */
+body.dark-mode .list-group-item {
+    background-color: #222731;
+    color: #E8EAF0;
+    border-color: #3D4655;
+}
+
+body.dark-mode .list-group-item-action:hover,
+body.dark-mode .list-group-item-action:focus {
+    background-color: #303744;
+    color: #FFFFFF;
+}
+
+/* Popovers */
+body.dark-mode .popover {
+    background-color: #222731;
+    border-color: #3D4655;
+}
+
+body.dark-mode .popover-header {
+    background-color: #303744;
+    color: #E8EAF0;
+    border-bottom-color: #3D4655;
+}
+
+body.dark-mode .popover-body {
+    color: #E8EAF0;
+}
+
+/* Tooltips */
+body.dark-mode .tooltip-inner {
+    background-color: #3D4655;
+    color: #FFFFFF;
+}
+
+/* SweetAlert2, si está presente en el proyecto */
+body.dark-mode .swal2-popup {
+    background-color: #222731;
+    color: #E8EAF0;
+}
+
+body.dark-mode .swal2-title,
+body.dark-mode .swal2-html-container {
+    color: #E8EAF0;
+}
+
+body.dark-mode .swal2-input,
+body.dark-mode .swal2-textarea,
+body.dark-mode .swal2-select {
+    background-color: #303744;
+    color: #E8EAF0;
+    border-color: #3D4655;
+}
+
+/* =========================================
+   SWEETALERT2 - AJUSTES MODO OSCURO
+   ========================================= */
+
+/* Botones */
+body.dark-mode .swal2-popup .swal2-styled.swal2-confirm {
+    background-color: #9C0031;
+    color: #FFFFFF;
+}
+
+body.dark-mode .swal2-popup .swal2-styled.swal2-cancel {
+    background-color: #3D4655;
+    color: #FFFFFF;
+}
+
+body.dark-mode .swal2-popup .swal2-styled.swal2-deny {
+    background-color: #B33A4D;
+    color: #FFFFFF;
+}
+
+/* Input de SweetAlert2 al enfocarse */
+body.dark-mode .swal2-popup .swal2-input:focus,
+body.dark-mode .swal2-popup .swal2-textarea:focus,
+body.dark-mode .swal2-popup .swal2-select:focus {
+    border-color: #9C0031;
+    box-shadow: 0 0 0 0.2rem rgba(156, 0, 49, 0.25);
+}
+
+/* Barra de progreso */
+body.dark-mode .swal2-timer-progress-bar {
+    background-color: #9C0031;
+}
+
+
+
+/* =========================================
+   ARTÍCULOS BAJO STOCK - MODO OSCURO
+   ========================================= */
+
+/* Conserva los colores individuales de cada artículo */
+body.dark-mode #articulos tbody tr > td {
+    background-color: var(--fila-color-dark, transparent) !important;
+    color: #E8EAF0 !important;
+    border-color: #3D4655 !important;
+}
+
+/* Fondo base para filas sin color asignado */
+body.dark-mode #articulos tbody tr {
+    background-color: #222731 !important;
+}
+
+/* Alternancia únicamente para filas sin color identificador */
+body.dark-mode #articulos tbody tr:nth-child(odd) > td {
+    background-color: var(--fila-color-dark, #272E39) !important;
+}
+
+/* Hover: ilumina sin reemplazar el color */
+body.dark-mode #articulos tbody tr:hover > td {
+    filter: brightness(1.18);
+    color: #FFFFFF !important;
+}
+
+/* Enlaces y textos internos */
+body.dark-mode #articulos tbody td a,
+body.dark-mode #articulos tbody td span {
+    color: inherit;
+}
+
+/* =========================================
+   CAJAS PERSONALIZADAS - MODO OSCURO
+   ========================================= */
+
+body.dark-mode .dark-mode-box {
+    background-color: #222731 !important;
+    color: #E8EAF0 !important;
+    border-color: #3D4655 !important;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* Textos secundarios dentro de las cajas */
+body.dark-mode .dark-mode-box .text-muted {
+    color: #AAB1BD !important;
+}
+
+.theme-dropdown-item {
+  width: 100%;
+  border: none;
+  background: transparent;
+  text-align: left;
+  padding: 10px 15px;
+  color: #555555;
+  cursor: pointer;
+  font-size: inherit;
+}
+
+.theme-dropdown-item i {
+  color: #b40f0f;
+  margin-right: 8px;
+  width: 16px;
+}
+
+.theme-dropdown-item:hover {
+  background-color: #f5f5f5;
+  color: #9C0031;
+}

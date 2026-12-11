@@ -17,5 +17,4 @@ uri_api: 'http://172.16.0.148:3010'
 //uri_api: 'http://localhost:3010'
     // uri_api: 'http://172.16.1.7:3000'
 
-  
-};
+  };

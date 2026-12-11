@@ -175,6 +175,17 @@ setMini(mini: boolean): void {
     }
   ];
 
+   // prueba de tablas
+  menu11: any[] = [
+    {
+      titulo: 'Prueba',
+      icono: 'mdi mdi-gauge',
+      submenu: [
+        { titulo: 'Prueba de tablas', url: 'prueba-tablas', mostrar: true }
+      ]
+    }
+  ];
+
   constructor() { }
 
 }
