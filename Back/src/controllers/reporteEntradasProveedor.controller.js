@@ -39,6 +39,13 @@ const formatearMoneda = (valor) => {
   });
 };
 
+const formatearExistencias = (valor) => {
+  return Number(valor || 0).toLocaleString('es-MX', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2
+  });
+};
+
 const validarFechas = (fechaIni, fechaFin, fechaReporte) => {
   if (!fechaIni || !fechaFin || !fechaReporte) {
     return 'Las fechas inicial, final y de reporte son obligatorias';
@@ -68,32 +75,71 @@ const generarReporteEntradasProveedor = async (req, res) => {
     }
 
     
-    const esCompra = req.body.modo === 'compras';
+    // Este reporte reemplaza los modos Entradas/Compras: solo es de compras,
+    // por lo que se ignora req.body.modo.
 
     const consulta = `
+      WITH compras_periodo AS (
+        SELECT
+          comp.id AS compra_id,
+          comp.fecha_compra,
+          c.id AS costo_id,
+          c.precio_unitario,
+          COALESCE(ca.descripcion, 'SIN DESCRIPCIÓN') AS descripcion_articulo,
+          ca.clave AS clave_articulo,
+          partida.clave AS clave_partida
+        FROM compras comp
+        JOIN costos c ON c.id = comp.id_costo
+        JOIN cat_articulos ca ON ca.id = c.id_articulo
+        JOIN cat_partidas partida ON partida.id = ca.id_partidas
+        WHERE comp.fecha_compra >= $1::date
+          AND comp.fecha_compra <= $2::date
+          AND c.id_proveedor = $3
+      ),
+      ultima_compra AS (
+        -- Una fila por clave de articulo: clave_partida + clave_articulo.
+        -- Otra clave es otro articulo, aunque la clave_articulo se repita
+        -- en otra partida (ej. 21101-2026-010 y 21401-2026-010).
+        SELECT DISTINCT ON (clave_partida, clave_articulo)
+          clave_partida,
+          clave_articulo,
+          descripcion_articulo,
+          fecha_compra AS fecha_ultima_compra,
+          precio_unitario
+        FROM compras_periodo
+        ORDER BY clave_partida, clave_articulo, fecha_compra DESC, compra_id DESC
+      ),
+      existencias_por_clave AS (
+        -- Existencias actuales de almacen.existencias, sumadas por clave
+        -- para este proveedor, solo de Almacen General
+        -- (id_centrotrabajo = 47), por el momento.
+        SELECT
+          partida.clave AS clave_partida,
+          ca.clave AS clave_articulo,
+          COALESCE(SUM(a.existencias), 0) AS existencias
+        FROM costos c
+        JOIN cat_articulos ca ON ca.id = c.id_articulo
+        JOIN cat_partidas partida ON partida.id = ca.id_partidas
+        LEFT JOIN almacen a ON a.id_costos = c.id AND a.id_centrotrabajo = 47
+        WHERE c.id_proveedor = $3
+        GROUP BY partida.clave, ca.clave
+      )
       SELECT
-        m.folio_transferencia AS folio_factura,
-        c.id_proveedor AS id_proveedor,
-        COALESCE(cp.razon_social, 'PROVEEDOR NO IDENTIFICADO') AS razon_social,
-        COALESCE(ca.descripcion, 'SIN DESCRIPCIÓN') AS descripcion_articulo,
-        m.fecha AS fecha_compra,
-        (COALESCE(m.num_articulos_solicitados, 0) * COALESCE(c.precio_unitario, 0)) AS importe,
-        ((COALESCE(m.num_articulos_solicitados, 0) * COALESCE(c.precio_unitario, 0)) * 0.16) AS impuesto,
-        ((COALESCE(m.num_articulos_solicitados, 0) * COALESCE(c.precio_unitario, 0)) * 1.16) AS total,
-        ca.id_partidas AS id_partida,
-        partida.clave AS clave_partida,
-        ca.clave AS clave_articulo,
-        EXTRACT(YEAR FROM comp.fecha_compra)::int AS anio_compra
-      FROM movimientosdg m
-      LEFT JOIN costos c ON c.id = m.id_costos
-      LEFT JOIN compras comp ON comp.id_costo = c.id
-      LEFT JOIN cat_proveedores cp ON cp.id = c.id_proveedor
-      LEFT JOIN cat_articulos ca ON ca.id = COALESCE(m.id_articulo, c.id_articulo)
-      LEFT JOIN cat_partidas partida ON partida.id = ca.id_partidas
-      WHERE m.fecha::date >= $1::date
-        AND m.fecha::date <= $2::date
-        AND c.id_proveedor = $3
-      ORDER BY m.folio_transferencia
+        u.clave_partida,
+        u.clave_articulo,
+        EXTRACT(YEAR FROM u.fecha_ultima_compra)::int AS anio_compra,
+        u.descripcion_articulo,
+        u.fecha_ultima_compra,
+        COALESCE(u.precio_unitario, 0) AS precio_unitario,
+        COALESCE(e.existencias, 0) AS existencias,
+        (COALESCE(e.existencias, 0) * COALESCE(u.precio_unitario, 0)) AS importe,
+        ((COALESCE(e.existencias, 0) * COALESCE(u.precio_unitario, 0)) * 0.16) AS impuesto,
+        ((COALESCE(e.existencias, 0) * COALESCE(u.precio_unitario, 0)) * 1.16) AS total
+      FROM ultima_compra u
+      LEFT JOIN existencias_por_clave e
+        ON e.clave_partida = u.clave_partida
+       AND e.clave_articulo = u.clave_articulo
+      ORDER BY u.clave_partida, u.clave_articulo
     `;
 
     const consultaProveedor = `
@@ -133,12 +179,19 @@ const generarReporteEntradasProveedor = async (req, res) => {
     );
 
     const registros = resultadoCompras.rows.map((registro) => ({
-      folioFactura: registro.folio_factura || '',
-      proveedor: registro.razon_social,
+      // Clave en formato clave_partida-anio_compra-clave_articulo,
+      // ej. 21101-2026-010. La clave_articulo es texto y conserva
+      // los ceros a la izquierda.
+      claveArticulo: (registro.clave_partida && registro.anio_compra && registro.clave_articulo)
+        ? `${registro.clave_partida}-${registro.anio_compra}-${registro.clave_articulo}`
+        : '',
       articulo: registro.descripcion_articulo,
       concepto: registro.descripcion_articulo,
       descripcion: registro.descripcion_articulo,
-      fechaCompra: formatearFecha(registro.fecha_compra),
+      fechaUltimaCompra: formatearFecha(registro.fecha_ultima_compra),
+      fechaCompra: formatearFecha(registro.fecha_ultima_compra),
+      precioUnitario: formatearMoneda(registro.precio_unitario),
+      existencias: formatearExistencias(registro.existencias),
       importe: formatearMoneda(registro.importe),
       impuesto: formatearMoneda(registro.impuesto),
       total: formatearMoneda(registro.total)
@@ -146,8 +199,7 @@ const generarReporteEntradasProveedor = async (req, res) => {
 
     const datosPlantilla = {
       usuario: usuario || 'USUARIO NO IDENTIFICADO',
-      titulo: esCompra ? 'RESUMEN DE COMPRAS' : 'RESUMEN DE ENTRADAS',
-      tipoReporte: 'Por proveedor',
+      titulo: 'RESUMEN DE COMPRAS',
       proveedor: {
         id: proveedor.id,
         razonSocial: proveedor.razon_social

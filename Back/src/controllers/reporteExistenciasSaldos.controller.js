@@ -35,97 +35,125 @@ const generarReporteExistenciasSaldos = async (req, res) => {
     }
 
     const anioReferencia = String((fechaFin || fechaInicio).split('-')[0] || new Date().getFullYear());
-    const filtroArticulos = `AND ca.id = ANY($3::int[])`;
 
     const query = `
-      WITH entradas AS (
-        SELECT c.id_costo, SUM(rcd.cantidad) AS total
-        FROM recepciones_compra_detalle rcd
-        JOIN recepciones_compra rc ON rc.id = rcd.id_recepcion
-        JOIN compras c ON c.id = rcd.id_compra
-        WHERE rc.fecha_recepcion::date BETWEEN $1::date AND $2::date
-        GROUP BY c.id_costo
+      WITH costos_articulo AS (
+        SELECT
+          ca.id AS id_articulo,
+          pa.clave AS partida,
+          ca.clave AS clave_articulo,
+          LOWER(ca.descripcion) AS concepto,
+          co.id AS costo_id,
+          COALESCE(co.precio_unitario, 0) AS precio_unitario
+        FROM cat_articulos ca
+        INNER JOIN cat_partidas pa ON pa.id = ca.id_partidas
+        LEFT JOIN costos co ON co.id_articulo = ca.id
+        WHERE ca.id = ANY($3::int[])
+      ),
+      entradas AS (
+        -- Entradas = compras, cantidad total_articulos, en fecha_compra.
+        -- Existencia inicial: compras antes de la primera fecha.
+        -- Entradas del periodo: compras entre la primera y la segunda fecha.
+        SELECT
+          comp.id_costo,
+          COALESCE(SUM(CASE
+            WHEN comp.fecha_compra < $1::date THEN comp.total_articulos
+            ELSE 0
+          END), 0) AS entradas_iniciales,
+          COALESCE(SUM(CASE
+            WHEN comp.fecha_compra BETWEEN $1::date AND $2::date THEN comp.total_articulos
+            ELSE 0
+          END), 0) AS entradas_periodo
+        FROM compras comp
+        WHERE comp.fecha_compra <= $2::date
+        GROUP BY comp.id_costo
       ),
       salidas AS (
-        SELECT id_costos, SUM(num_articulos_solicitados) AS total
-        FROM movimientosdg
-        WHERE fecha::date BETWEEN $1::date AND $2::date
-        GROUP BY id_costos
+        -- Salidas = transferencias de movimientosdg a otras
+        -- direcciones / planteles, en su fecha.
+        SELECT
+          m.id_costos,
+          COALESCE(SUM(CASE
+            WHEN m.fecha::date < $1::date THEN m.num_articulos_solicitados
+            ELSE 0
+          END), 0) AS salidas_iniciales,
+          COALESCE(SUM(CASE
+            WHEN m.fecha::date BETWEEN $1::date AND $2::date THEN m.num_articulos_solicitados
+            ELSE 0
+          END), 0) AS salidas_periodo
+        FROM movimientosdg m
+        WHERE m.fecha::date <= $2::date
+        GROUP BY m.id_costos
+      ),
+      por_costo AS (
+        -- Existencias de Almacen General (centro 47): lo que entro por
+        -- compras menos lo que salio por transferencias. No se suma
+        -- almacen.existencias de todos los centros.
+        SELECT
+          ca.id_articulo,
+          ca.partida,
+          ca.clave_articulo,
+          ca.concepto,
+          ca.precio_unitario,
+          (COALESCE(e.entradas_iniciales, 0) - COALESCE(s.salidas_iniciales, 0)) AS existencia_f1,
+          COALESCE(e.entradas_periodo, 0) AS entradas,
+          COALESCE(s.salidas_periodo, 0) AS salidas,
+          (COALESCE(e.entradas_iniciales, 0) - COALESCE(s.salidas_iniciales, 0)
+            + COALESCE(e.entradas_periodo, 0) - COALESCE(s.salidas_periodo, 0)) AS existencia_f2
+        FROM costos_articulo ca
+        LEFT JOIN entradas e ON e.id_costo = ca.costo_id
+        LEFT JOIN salidas s ON s.id_costos = ca.costo_id
       )
       SELECT
-        ca.id                                AS "id_articulo",
-        pa.clave                             AS "partida",
-        ca.clave                             AS "clave_articulo",
-        LOWER(ca.descripcion)                AS "concepto",
-        COALESCE(al.existencias, 0)          AS "existencia_actual",
-        COALESCE(e.total, 0)                 AS "entradas",
-        COALESCE(s.total, 0)                 AS "salidas",
-        (co.precio_unitario * 1.16)          AS "costo_unitario",
-        EXTRACT(YEAR FROM al.fecha_adquisicion)::text AS "anio_adquisicion"
-      FROM almacen al
-        INNER JOIN costos co ON (al.id_costos = co.id)
-        INNER JOIN cat_articulos ca ON (co.id_articulo = ca.id)
-        INNER JOIN cat_partidas pa ON (ca.id_partidas = pa.id)
-        LEFT JOIN entradas e ON e.id_costo = co.id
-        LEFT JOIN salidas  s ON s.id_costos = co.id
-      WHERE al.esactivo IS NOT FALSE
-        ${filtroArticulos}
-      ORDER BY pa.clave ASC, ca.clave ASC
+        id_articulo,
+        partida,
+        clave_articulo,
+        concepto,
+        SUM(existencia_f1) AS existencia_f1,
+        SUM(entradas) AS entradas,
+        SUM(salidas) AS salidas,
+        SUM(existencia_f2) AS existencia_f2,
+        -- Importe sin IVA; el I.V.A. se agrega al pie sobre el subtotal.
+        SUM(existencia_f2 * precio_unitario) AS importe_sin_iva
+      FROM por_costo
+      GROUP BY id_articulo, partida, clave_articulo, concepto
+      ORDER BY partida ASC, clave_articulo ASC
     `;
 
     const { rows } = await pool.query(query, [fechaInicio, fechaFin, idsArticulos]);
 
-    // ---- Consolidación: 1 fila por artículo ----
-    const mapaArticulos = new Map();
-
-    for (const r of rows) {
-      const idArt = Number(r.id_articulo);
-      const entradas = Number(r.entradas || 0);
-      const salidas = Number(r.salidas || 0);
-      const existF2 = Number(r.existencia_actual || 0);
-      const importeFila = existF2 * Number(r.costo_unitario || 0);
-
-      const claveArt = String(r.clave_articulo ?? '').trim();
-      const anioFila = r.anio_adquisicion || anioReferencia;
-      const partidaFormateada = claveArt
-        ? `${r.partida}-${anioFila}-${claveArt.padStart(3, '0')}`
-        : `${r.partida}-${anioFila}`;
-
-      if (!mapaArticulos.has(idArt)) {
-        mapaArticulos.set(idArt, {
-          partida: partidaFormateada,
-          concepto: r.concepto,
-          entradas: 0,
-          salidas: 0,
-          existenciaF2: 0,
-          importeNum: 0
-        });
-      }
-
-      const item = mapaArticulos.get(idArt);
-      item.entradas += entradas;
-      item.salidas += salidas;
-      item.existenciaF2 += existF2;
-      item.importeNum += importeFila;
-    }
-
+    // ---- Una fila por articulo seleccionado ----
+    // Existencia primera fecha: existencias antes de esa fecha
+    // (compras - transferencias anteriores).
+    // Entradas / Salidas: movimientos del periodo, primera a segunda
+    // fecha inclusive. Existencia segunda fecha = inicial + entradas
+    // - salidas.
     let subtotal = 0;
     let existenciasTotales = 0;
 
-    const articulos = Array.from(mapaArticulos.values()).map((item) => {
-      const existF1 = item.existenciaF2 - item.entradas + item.salidas;
+    const articulos = rows.map((r) => {
+      const existF1 = Number(r.existencia_f1 || 0);
+      const entradas = Number(r.entradas || 0);
+      const salidas = Number(r.salidas || 0);
+      const existF2 = Number(r.existencia_f2 || 0);
+      const importeNum = Number(r.importe_sin_iva || 0);
 
-      subtotal += item.importeNum;
-      existenciasTotales += item.existenciaF2;
+      const claveArt = String(r.clave_articulo ?? '').trim();
+      const partidaFormateada = claveArt
+        ? `${r.partida}-${anioReferencia}-${claveArt.padStart(3, '0')}`
+        : `${r.partida}-${anioReferencia}`;
+
+      subtotal += importeNum;
+      existenciasTotales += existF2;
 
       return {
-        partida:      item.partida,
-        concepto:     item.concepto,
+        partida:      partidaFormateada,
+        concepto:     r.concepto,
         existenciaF1: existF1.toLocaleString('es-MX'),
-        entradas:     item.entradas.toLocaleString('es-MX'),
-        salidas:      item.salidas.toLocaleString('es-MX'),
-        existenciaF2: item.existenciaF2.toLocaleString('es-MX'),
-        importe:      fmtMoneda(item.importeNum),
+        entradas:     entradas.toLocaleString('es-MX'),
+        salidas:      salidas.toLocaleString('es-MX'),
+        existenciaF2: existF2.toLocaleString('es-MX'),
+        importe:      fmtMoneda(importeNum),
       };
     });
 

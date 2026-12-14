@@ -152,7 +152,8 @@ export class ReporteComprasComponent implements OnInit {
 
     const payload = {
       ...this.reporte2,
-      modo: this.modo,
+      // Este reporte reemplaza los modos Entradas/Compras: solo es de compras.
+      modo: 'compras',
       usuario: usuarioSesion
     };
 
@@ -164,7 +165,7 @@ export class ReporteComprasComponent implements OnInit {
       : 'proveedor';
 
     // Armamos el nombre dinámico incluyendo la modalidad (entradas/compras) y la fecha del reporte
-    const nombreArchivo = `Reporte_${this.modo}_proveedor_${nombreProveedorLimpio}_${this.reporte2.fechaReporte || 'general'}.pdf`;
+    const nombreArchivo = `Reporte_compras_proveedor_${nombreProveedorLimpio}_${this.reporte2.fechaReporte || 'general'}.pdf`;
 
     Swal.fire({
       title: 'Generando Reporte...',
