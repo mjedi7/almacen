@@ -6,7 +6,7 @@ const pool = new Pool({
   user: process.env.USER_BD,
   password: process.env.PASSWORD_BD,
   database: process.env.DATABASE_BD,
-  port: process.env.PORT_BD
+  port: Number(process.env.PORT_BD || 5432)
 });
 
 const MESES = [
@@ -133,7 +133,7 @@ const generarReporteResumenAlmacen = async (req, res) => {
           SELECT SUM(COALESCE(mov.num_articulos_solicitados, 0) * COALESCE(cos_m.precio_unitario, 0))
           FROM movimientosdg mov
           JOIN costos cos_m ON cos_m.id = mov.id_costos
-          JOIN cat_articulos art_m ON art_m.id = mov.id_articulo
+          JOIN cat_articulos art_m ON art_m.id = cos_m.id_articulo
           WHERE art_m.id_partidas = cp.id
             AND mov.fecha::date BETWEEN ($1::date - INTERVAL '1 year') AND ($2::date - INTERVAL '1 year')
         ), 0) AS "salidasAnterior",
@@ -143,7 +143,7 @@ const generarReporteResumenAlmacen = async (req, res) => {
           SELECT SUM(COALESCE(mov.num_articulos_solicitados, 0) * COALESCE(cos_m.precio_unitario, 0))
           FROM movimientosdg mov
           JOIN costos cos_m ON cos_m.id = mov.id_costos
-          JOIN cat_articulos art_m ON art_m.id = mov.id_articulo
+          JOIN cat_articulos art_m ON art_m.id = cos_m.id_articulo
           WHERE art_m.id_partidas = cp.id
             AND mov.fecha::date BETWEEN $1::date AND $2::date
         ), 0) AS "salidasActual"
