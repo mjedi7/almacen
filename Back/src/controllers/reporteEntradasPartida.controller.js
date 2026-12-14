@@ -60,10 +60,8 @@ const validarFechas = (fechaIni, fechaFin, fechaReporte) => {
 };
 
 /**
- * Genera el reporte de entradas de una partida determinada.
- *
- * Ruta:
- * POST /reporte_de_compras_x_partida
+ * Genera el reporte de entradas / compras de una partida determinada.
+ * Ruta: POST /reporte_de_compras_x_partida
  */
 const generarReporteEntradasPartida = async (req, res) => {
   try {
@@ -95,118 +93,25 @@ const generarReporteEntradasPartida = async (req, res) => {
       });
     }
 
-    const esCompra = req.body.modo === 'compras';
-
-    const consulta = esCompra ? `
+    const consulta = `
       SELECT
-        m.folio_transferencia::text AS folio_ref,
-        c.id_proveedor,
-        COALESCE(cp.razon_social, 'PROVEEDOR NO IDENTIFICADO') AS razon_social,
-        m.fecha AS fecha_compra,
-        (COALESCE(m.num_articulos_solicitados, 0) * COALESCE(c.precio_unitario, 0)) AS importe,
+        COALESCE(com.folio_compra::text, com.folio_interno::text, '') AS folio_interno,
+        UPPER(COALESCE(ca.descripcion, 'SIN DESCRIPCIÓN')) AS articulo,
+        com.fecha_compra::date AS fecha_compra,
+        COALESCE(com.folio_comprobacion, '') AS folio_comprobacion,
+        (COALESCE(com.total_articulos, 0) * COALESCE(c.precio_unitario, 0)) AS importe,
+        ((COALESCE(com.total_articulos, 0) * COALESCE(c.precio_unitario, 0)) * 0.16) AS impuesto,
+        ((COALESCE(com.total_articulos, 0) * COALESCE(c.precio_unitario, 0)) * 1.16) AS total,
         ca.id_partidas AS id_partida
-      FROM movimientosdg m
-      LEFT JOIN costos c ON c.id = m.id_costos
-      LEFT JOIN cat_proveedores cp ON cp.id = c.id_proveedor
-      LEFT JOIN cat_articulos ca ON ca.id = COALESCE(m.id_articulo, c.id_articulo)
-      WHERE m.fecha::date >= $1::date
-        AND m.fecha::date <= $2::date
+      FROM compras com
+      INNER JOIN costos c ON c.id = com.id_costo
+      INNER JOIN cat_articulos ca ON ca.id = c.id_articulo
+      WHERE com.esactivo IS TRUE
+        AND com.fecha_compra::date >= $1::date
+        AND com.fecha_compra::date <= $2::date
         AND ca.id_partidas::text = $3::text
-      ORDER BY m.fecha ASC, m.folio_transferencia::text ASC
-    ` : `
-      SELECT
-        m.folio_transferencia::text AS folio_ref,
-        NULL AS id_proveedor,
-        COALESCE(m.nom_articulo, ca.descripcion, 'ARTICULO SIN DESCRIPCION') AS razon_social,
-        m.fecha AS fecha_compra,
-        (COALESCE(m.num_articulos_solicitados, 0) * COALESCE(c.precio_unitario, 0)) AS importe,
-        ca.id_partidas AS id_partida
-      FROM movimientosdg m
-      LEFT JOIN costos c ON c.id = m.id_costos
-      LEFT JOIN cat_proveedores cp ON cp.id = c.id_proveedor
-      LEFT JOIN cat_articulos ca ON ca.id = COALESCE(m.id_articulo, c.id_articulo)
-      WHERE m.fecha::date >= $1::date
-        AND m.fecha::date <= $2::date
-        AND ca.id_partidas::text = $3::text
-      ORDER BY m.fecha ASC, m.folio_transferencia::text ASC
+      ORDER BY com.fecha_compra::date ASC, com.id ASC
     `;
-
-    const resultado = await pool.query(consulta, [
-      fechaIni,
-      fechaFin,
-      idPartida
-    ]);
-
-    // Traemos los folios internos y de comprobación de compras ordenados por folio_interno
-    const comprasRes = await pool.query(`
-      SELECT
-        folio_interno,
-        folio_compra::text AS folio_compra,
-        folio_comprobacion
-      FROM compras
-      WHERE folio_interno IS NOT NULL
-      ORDER BY folio_interno ASC, id ASC
-    `);
-
-    const foliosUsados = new Set();
-    const colaPorFolioCompra = new Map();
-    const colaGeneral = [];
-    let maxFolioConocido = 0;
-
-    for (const row of comprasRes.rows) {
-      const fInt = Number(row.folio_interno);
-      if (Number.isFinite(fInt) && fInt > maxFolioConocido) {
-        maxFolioConocido = fInt;
-      }
-      const item = {
-        folioInterno: String(row.folio_interno),
-        folioComprobacion: row.folio_comprobacion || ''
-      };
-      colaGeneral.push(item);
-      if (row.folio_compra) {
-        if (!colaPorFolioCompra.has(row.folio_compra)) {
-          colaPorFolioCompra.set(row.folio_compra, []);
-        }
-        colaPorFolioCompra.get(row.folio_compra).push(item);
-      }
-    }
-
-    let siguienteFolioLibre = maxFolioConocido + 1;
-
-    const asignarFolioUnico = (folioRef) => {
-      // 1. Intentar tomar el siguiente folio_interno sin usar que coincida con folio_ref
-      if (folioRef && colaPorFolioCompra.has(folioRef)) {
-        const lista = colaPorFolioCompra.get(folioRef);
-        while (lista.length > 0) {
-          const candidato = lista.shift();
-          if (!foliosUsados.has(candidato.folioInterno)) {
-            foliosUsados.add(candidato.folioInterno);
-            return candidato;
-          }
-        }
-      }
-
-      // 2. Si ya se agotaron o no coincidieron, tomar el siguiente folio_interno disponible sin repetir
-      while (colaGeneral.length > 0) {
-        const candidato = colaGeneral.shift();
-        if (!foliosUsados.has(candidato.folioInterno)) {
-          foliosUsados.add(candidato.folioInterno);
-          return candidato;
-        }
-      }
-
-      // 3. Si faltan folios, asignar uno nuevo consecutivo sin repetir
-      while (foliosUsados.has(String(siguienteFolioLibre))) {
-        siguienteFolioLibre += 1;
-      }
-      const nuevoFolio = String(siguienteFolioLibre);
-      siguienteFolioLibre += 1;
-      foliosUsados.add(nuevoFolio);
-      return {
-        folioInterno: nuevoFolio,
-        folioComprobacion: ''
-      };
-    };
 
     const consultaPartida = `
       SELECT
@@ -217,18 +122,18 @@ const generarReporteEntradasPartida = async (req, res) => {
       LIMIT 1
     `;
 
-    const resultadoPartida = await pool.query(
-      consultaPartida,
-      [idPartida]
-    );
+    const [resultado, resultadoPartida] = await Promise.all([
+      pool.query(consulta, [fechaIni, fechaFin, idPartida]),
+      pool.query(consultaPartida, [idPartida])
+    ]);
 
     const datosPartida = resultadoPartida.rows[0] || {};
 
     const acumulados = resultado.rows.reduce(
       (totales, registro) => {
-        const subtotalSinIva = Number(registro.importe || registro.total || 0);
-        const ivaMonto = subtotalSinIva * 0.16;
-        const totalConIva = subtotalSinIva + ivaMonto;
+        const subtotalSinIva = Number(registro.importe || 0);
+        const ivaMonto = Number(registro.impuesto || 0);
+        const totalConIva = Number(registro.total || 0);
 
         totales.subtotal += subtotalSinIva;
         totales.iva += ivaMonto;
@@ -244,14 +149,16 @@ const generarReporteEntradasPartida = async (req, res) => {
 
     const registros = resultado.rows.map((registro) => {
       const importeSinIva = Number(registro.importe || 0);
-      const asignado = asignarFolioUnico(registro.folio_ref);
+      const totalConIva = Number(registro.total || 0);
+
       return {
-        folioInterno: asignado.folioInterno,
-        folioComprobacion: asignado.folioComprobacion,
-        proveedor: registro.razon_social,
+        folioInterno: registro.folio_interno,
+        articulo: registro.articulo,
+        proveedor: registro.articulo, // Se mantiene por compatibilidad si alguna vista previa lo referencia
         fechaCompra: formatearFechaCorta(registro.fecha_compra),
         importe: formatearMoneda(importeSinIva),
-        total: formatearMoneda(importeSinIva)
+        folioComprobacion: registro.folio_comprobacion,
+        total: formatearMoneda(totalConIva)
       };
     });
 
