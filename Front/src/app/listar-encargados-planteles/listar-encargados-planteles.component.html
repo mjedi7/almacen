@@ -1,0 +1,118 @@
+<div class="row page-titles mb-3">
+  <div class="col-md-6 align-self-center">
+    <h3 class="text-themecolor mb-0 font-weight-bold">
+      <i class="mdi mdi-account-card-details me-2"></i> Listar Encargados de Planteles
+    </h3>
+    <small class="text-muted">Director y Coordinador Administrativo de cada plantel</small>
+  </div>
+  <div class="col-md-6 align-self-center text-right text-md-end">
+    <span class="badge badge-primary px-3 py-2" style="background-color: #9c0031; font-size: 13px;">
+      <i class="mdi mdi-school me-1"></i> {{ planteles.length }} Planteles
+    </span>
+  </div>
+</div>
+
+<div class="card shadow-sm border-0">
+  <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
+    <h5 class="card-title mb-0 text-dark font-weight-bold">
+      <i class="mdi mdi-format-list-bulleted me-2 text-danger"></i> Planteles
+    </h5>
+    <button class="btn btn-sm btn-outline-secondary" (click)="cargarPlanteles()" [disabled]="cargando">
+      <i class="fa fa-refresh me-1" [class.fa-spin]="cargando"></i> Actualizar
+    </button>
+  </div>
+
+  <div class="card-body p-4">
+    <div *ngIf="cargando" class="text-center py-5">
+      <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem; color: #9c0031 !important;">
+        <span class="sr-only">Cargando...</span>
+      </div>
+      <p class="mt-2 text-muted">Cargando planteles...</p>
+    </div>
+
+    <div class="table-responsive" [hidden]="cargando">
+      <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger" class="table table-hover table-striped align-middle border" style="width: 100%;">
+        <thead class="thead-guinda">
+          <tr>
+            <th class="text-center" style="width: 110px;">No. Plantel</th>
+            <th>Nombre del Plantel</th>
+            <th>Director</th>
+            <th>Coordinador Administrativo</th>
+            <th>Usuario</th>
+            <th class="text-center" style="width: 120px;">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let plantel of planteles">
+            <td class="text-center font-weight-bold">{{ plantel.clave_plantel }}</td>
+            <td class="font-weight-bold text-dark">{{ plantel.plantel }}</td>
+            <td>{{ plantel.director || 'Sin asignar' }}</td>
+            <td>{{ plantel.coordinador || 'Sin asignar' }}</td>
+            <td>{{ plantel.usuario || '' }}</td>
+            <td class="text-center">
+              <button type="button" class="btn btn-sm btn-warning text-dark font-weight-bold"
+                (click)="abrirEditar(plantel, modalEdicion)">
+                <i class="fa fa-edit me-1"></i> Editar
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<ng-template #modalEdicion let-modal>
+  <div class="modal-header text-white" style="background-color: #5a323f;">
+    <h5 class="modal-title font-weight-bold text-white mb-0">
+      <i class="mdi mdi-account-edit me-2"></i> Editar Encargados de Plantel
+    </h5>
+    <button type="button" class="btn-close btn-close-white" aria-label="Close" (click)="modal.dismiss()"></button>
+  </div>
+
+  <div class="modal-body p-4">
+    <div class="alert alert-light border mb-4">
+      <small class="text-muted d-block">Plantel</small>
+      <strong class="text-dark fs-6">
+        {{ plantelSeleccionado?.clave_plantel }} - {{ plantelSeleccionado?.plantel }}
+      </strong>
+    </div>
+
+    <div class="mb-4">
+      <label class="form-label font-weight-bold text-dark">Director actual</label>
+      <div class="mb-2">{{ plantelSeleccionado?.director || 'Sin asignar' }}</div>
+      <input type="text" class="form-control mb-2" [(ngModel)]="busquedaDirector"
+        placeholder="Buscar trabajador para Director..." autocomplete="off">
+      <select class="form-control" size="6" [(ngModel)]="idDirectorSeleccionado">
+        <option [ngValue]="null">Sin asignar</option>
+        <option *ngFor="let trabajador of trabajadoresFiltrados(busquedaDirector)" [ngValue]="trabajador.id">
+          {{ trabajador.nombre }}<span *ngIf="trabajador.cargo"> - {{ trabajador.cargo }}</span>
+        </option>
+      </select>
+      <small class="form-text text-muted">Seleccionado:<strong>{{ nombreTrabajador(idDirectorSeleccionado) }}</strong></small>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label font-weight-bold text-dark">Coordinador Administrativo actual</label>
+      <div class="mb-2">{{ plantelSeleccionado?.coordinador || 'Sin asignar' }}</div>
+      <input type="text" class="form-control mb-2" [(ngModel)]="busquedaCoordinador"
+        placeholder="Buscar trabajador para Coordinador Administrativo..." autocomplete="off">
+      <select class="form-control" size="6" [(ngModel)]="idCoordinadorSeleccionado">
+        <option [ngValue]="null">Sin asignar</option>
+        <option *ngFor="let trabajador of trabajadoresFiltrados(busquedaCoordinador)" [ngValue]="trabajador.id">
+          {{ trabajador.nombre }}<span *ngIf="trabajador.cargo"> - {{ trabajador.cargo }}</span>
+        </option>
+      </select>
+      <small class="form-text text-muted">Seleccionado: <strong>{{ nombreTrabajador(idCoordinadorSeleccionado) }} </strong></small>
+    </div>
+  </div>
+
+  <div class="modal-footer bg-light">
+    <button type="button" class="btn btn-secondary px-4" (click)="modal.dismiss()" [disabled]="guardando">
+      <i class="fa fa-times me-1"></i> Cancelar
+    </button>
+    <button type="button" class="btn btn-success px-4" (click)="guardarEdicion(modal)" [disabled]="guardando">
+      <i class="fa fa-check me-1"></i> Guardar Cambios
+    </button>
+  </div>
+</ng-template>

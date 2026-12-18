@@ -36,6 +36,7 @@ import { ListarArticulosPartidaComponent } from './listar-articulos-partida/list
 import { RegistrarPartidaComponent } from './registrar-partida/registrar-partida.component';
 import { RegistrarProveedorComponent } from './registrar-proveedor/registrar-proveedor.component';
 import { EncargadosPlantelComponent } from './encargados-plantel/encargados-plantel.component';
+import { ListarEncargadosPlantelesComponent } from './listar-encargados-planteles/listar-encargados-planteles.component';
 import { ReporteResumenAlmacenComponent } from './app/reporte-resumen-almacen/reporte-resumen-almacen/reporte-resumen-almacen.component';
 import { ReporteExistenciasSaldosComponent } from './reporte-existencias-saldos/reporte-existencias-saldos.component';
 import { CrearUsuarioComponent } from './crear-usuario/crear-usuario.component';
@@ -65,6 +66,7 @@ import { PruebaDireccionesAreasComponent } from './prueba-direcciones-areas/prue
     RegistrarPartidaComponent,
     RegistrarProveedorComponent,
     EncargadosPlantelComponent,
+    ListarEncargadosPlantelesComponent,
     ReporteResumenAlmacenComponent,
     ReporteExistenciasSaldosComponent,
     CrearUsuarioComponent,

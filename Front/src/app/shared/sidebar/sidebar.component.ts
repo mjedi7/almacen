@@ -69,8 +69,19 @@ export class SidebarComponent implements OnInit {
   getpetmisosModulos(): void {
     const permisoRaw = localStorage.getItem('permiso');
     const permiso = parseInt(permisoRaw || '0', 10);
-    this.muestraUsuarios = (permiso === 0);
+    // Apartado Usuarios: tipo 0 ve todo; tipo 1 solo Listar Encargados de Planteles
+    this.muestraUsuarios = (permiso === 0 || permiso === 1);
     this.muestraPruebaTablas = (permiso === 0);
+
+    if (this.menuItems5?.[0]?.submenu) {
+      this.menuItems5[0].submenu.forEach((sub: any) => {
+        if (sub.url === 'listar-encargados-planteles') {
+          sub.mostrar = (permiso === 0 || permiso === 1);
+        } else {
+          sub.mostrar = (permiso === 0);
+        }
+      });
+    }
 
     if (this.menuItems11?.[0]?.submenu) {
     this.menuItems11[0].submenu.forEach((sub: any) => {

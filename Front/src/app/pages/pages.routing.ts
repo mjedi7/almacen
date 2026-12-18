@@ -30,6 +30,7 @@ import { ListarArticulosPartidaComponent } from '../listar-articulos-partida/lis
 import { RegistrarPartidaComponent } from '../registrar-partida/registrar-partida.component';
 import { RegistrarProveedorComponent } from '../registrar-proveedor/registrar-proveedor.component';
 import { EncargadosPlantelComponent } from '../encargados-plantel/encargados-plantel.component';
+import { ListarEncargadosPlantelesComponent } from '../listar-encargados-planteles/listar-encargados-planteles.component';
 import { ReporteResumenAlmacenComponent } from '../app/reporte-resumen-almacen/reporte-resumen-almacen/reporte-resumen-almacen.component';
 import { ReporteExistenciasSaldosComponent } from '../reporte-existencias-saldos/reporte-existencias-saldos.component';
 import { CrearUsuarioComponent } from '../crear-usuario/crear-usuario.component';
@@ -50,6 +51,7 @@ const routes: Routes = [
             {path: 'mis-seguimientos',component:MisSeguimientosComponent,canActivate:[AuthGuard]},
             {path: 'lista-usuarios', component: ListaUsuariosComponent, canActivate: [AuthGuard, AdminGuard]},
             {path: 'encargados-plantel', component: EncargadosPlantelComponent, canActivate: [AuthGuard, AdminGuard]},
+            {path: 'listar-encargados-planteles', component: ListarEncargadosPlantelesComponent, canActivate: [AuthGuard]},
             {path: 'por-contestar', component:PorContestarComponent,canActivate:[AuthGuard]},
             {path: 'estadistico-general', component:EstadisticoGeneralComponent,canActivate:[AuthGuard]},
             {path: 'cambio-password', component: CambioPasswordComponent, canActivate: [AuthGuard]},

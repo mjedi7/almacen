@@ -140,7 +140,7 @@ setMini(mini: boolean): void {
     }
   ];
 
-  // USUARIOS (solo id_tipo_usuario 0)
+  // USUARIOS (id_tipo_usuario 0; Listar Encargados de Planteles tambien tipo 1)
   menu5: any[] = [
     {
       titulo: 'Usuarios',
@@ -148,6 +148,7 @@ setMini(mini: boolean): void {
       submenu: [
         { titulo: 'Ver usuarios', url: 'lista-usuarios', mostrar: true },
         { titulo: 'Encargados de Plantel', url: 'encargados-plantel', mostrar: true },
+        { titulo: 'Listar Encargados de Planteles', url: 'listar-encargados-planteles', mostrar: true },
         {titulo: 'Crear Usuario', url: 'crear-usuario', mostrar: true}
       ]
     }

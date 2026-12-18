@@ -112,6 +112,7 @@ app.use('/api/pruebas', pruebasEstructuraRoutes);
 app.use(require('./routes/crearUsuario'));
 app.use(require('./routes/routes.login'));
 app.use(require('./routes/traerDatosGenerales'));
+app.use(require('./routes/listarEncargadosPlanteles'));
 //app.use(require('./routes/generarDocumento'));
 app.use(require('./routes/generarDocumentoRespuesta'));
 app.use(require('./routes/requisiciones'));
